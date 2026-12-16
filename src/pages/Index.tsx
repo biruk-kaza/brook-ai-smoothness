@@ -10,7 +10,7 @@ import { CTASection } from '@/components/sections/CTASection';
 const Index: React.FC = () => (
   <div className="min-h-screen bg-background">
     <Navbar />
-    <main>
+    <main id="main-content">
       <Hero />
       <ServicesSection />
       <TestimonialsSection />

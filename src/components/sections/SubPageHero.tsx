@@ -1,22 +1,26 @@
 import React from 'react';
+import { BrookLines } from '@/components/BrookLines';
 
 interface SubPageHeroProps {
   title: string;
   description: string;
-  /** Accepted for backwards compatibility; the design does not use eyebrow labels. */
+  eyebrow?: string;
+  /** Kept for backwards compatibility. */
   badge?: string;
 }
 
-export const SubPageHero: React.FC<SubPageHeroProps> = ({ title, description }) => (
-  <section className="relative overflow-hidden pt-32 pb-14 md:pt-44 md:pb-20">
-    <svg aria-hidden="true" viewBox="0 0 320 240" fill="none" className="pointer-events-none absolute right-0 top-20 hidden h-64 text-primary/40 lg:block" stroke="currentColor">
-      {[0, 1, 2, 3, 4, 5, 6].map((i) => (
-        <path key={i} className="stream-draw" pathLength={1} d={`M0 ${20 + i * 34} C 130 ${20 + i * 34}, 150 ${108 + i * 4}, 320 ${108 + i * 4}`} />
-      ))}
-    </svg>
-    <div className="container-custom grid gap-6 md:grid-cols-12 md:gap-8">
-      <h1 className="display-xl md:col-span-8 !text-[2.5rem] md:!text-[4.25rem]">{title}</h1>
-      <p className="lede md:col-span-6 md:col-start-1">{description}</p>
+export const SubPageHero: React.FC<SubPageHeroProps> = ({ title, description, eyebrow }) => (
+  <section className="relative overflow-hidden pb-14 pt-32 md:pb-20 md:pt-40">
+    <BrookLines
+      variant="page-header"
+      className="absolute right-0 top-20 hidden h-56 w-[360px] lg:block"
+    />
+    <div className="container-custom relative grid gap-6 md:grid-cols-12 md:gap-8">
+      <div className="md:col-span-9">
+        {eyebrow && <p className="eyebrow mb-4">{eyebrow}</p>}
+        <h1 className="display-xl">{title}</h1>
+        <p className="lede mt-6">{description}</p>
+      </div>
     </div>
   </section>
 );

@@ -9,10 +9,11 @@ import { useLanguage } from '@/contexts/LanguageContext';
 const Testimonials: React.FC = () => {
   const { t } = useLanguage();
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-[var(--paper)]">
       <Navbar />
-      <main>
+      <main id="main-content">
         <SubPageHero
+          eyebrow={t({ en: 'Testimonials', am: 'ምስክርነቶች' })}
           title={t({ en: 'Working with us', am: 'ከእኛ ጋር መስራት' })}
           description={t({
             en: 'What to expect from a BROOK AI project.',

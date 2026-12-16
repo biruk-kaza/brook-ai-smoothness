@@ -1,33 +1,43 @@
 <!doctype html>
-<html lang="en">
+<html lang="am">
 
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="icon" type="image/png" href="/brook-logo.png" />
-  <title>BROOK AI | AI automation, consulting and web development in Addis Ababa</title>
-  <meta name="description" content="BROOK AI is an agency in Addis Ababa offering AI automation, AI consulting and web development for Ethiopian businesses." />
-  <meta name="keywords"
-    content="AI agency Ethiopia, AI automation Addis Ababa, AI consulting Ethiopia, web development Ethiopia, BROOK AI" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='2' fill='%23075B4B'/%3E%3Cpath d='M8 8c5 0 5 8 10 8h6M8 16h16M8 24c5 0 5-8 10-8' fill='none' stroke='%23F5F5F0' stroke-width='2' stroke-linecap='round'/%3E%3Ccircle cx='24' cy='16' r='2' fill='%23F5F5F0'/%3E%3C/svg%3E" />
+  <link rel="alternate icon" type="image/png" href="/brook-logo.png" />
+  <title>BROOK AI | የAI አውቶሜሽን፣ አማካሪነት እና የድር ልማት — አዲስ አበባ</title>
+  <meta name="description" content="BROOK AI is an Ethiopian AI automation, consulting and web development agency in Addis Ababa." />
+  <meta name="keywords" content="AI agency Ethiopia, AI automation Addis Ababa, AI consulting Ethiopia, web development Ethiopia, BROOK AI" />
   <meta name="author" content="BROOK AI" />
+
+  <!-- Preload critical display fonts for zero layout shift -->
+  <link rel="preload" href="/fonts/noto-serif-ethiopic-400.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/newsreader-latin-400.woff2" as="font" type="font/woff2" crossorigin />
 
   <!-- Open Graph / Social Media -->
   <meta property="og:title" content="BROOK AI | AI automation, consulting and web development" />
-  <meta property="og:description"
-    content="AI automation, AI consulting and web development for Ethiopian businesses." />
+  <meta property="og:description" content="AI automation, AI consulting and web development for Ethiopian businesses." />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="BROOK AI" />
 
   <!-- Twitter -->
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="BROOK AI | AI automation, consulting and web development" />
-  <meta name="twitter:description"
-    content="AI automation, AI consulting and web development for Ethiopian businesses." />
+  <meta name="twitter:description" content="AI automation, AI consulting and web development for Ethiopian businesses." />
 
-  <!-- Theme color for mobile browsers -->
-  <meta name="theme-color" content="#f3f5f2" media="(prefers-color-scheme: light)" />
-  <meta name="theme-color" content="#0b1210" media="(prefers-color-scheme: dark)" />
-
+  <meta name="theme-color" content="#F5F5F0" />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('brook-language');
+        var lang = saved === 'en' ? 'en' : 'am';
+        document.documentElement.lang = lang;
+      } catch (e) {
+        document.documentElement.lang = 'am';
+      }
+    })();
+  </script>
 </head>
 
 <body>

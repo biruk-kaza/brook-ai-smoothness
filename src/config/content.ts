@@ -378,4 +378,5 @@ export const uiStrings = {
   scheduleCall: { en: "Schedule a Call", am: "ጥሪ ያስይዙ" },
   backToHome: { en: "Back to Home", am: "ወደ መነሻ ተመለስ" },
   features: { en: "Features", am: "ባህሪያት" },
+  dashboard: { en: "Dashboard", am: "ዳሽቦርድ" },
 };

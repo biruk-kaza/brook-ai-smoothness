@@ -1,9 +1,9 @@
+import { useEffect } from 'react';
 import { Routes, Route, useLocation, Navigate } from 'react-router-dom';
 import { AnimatePresence } from 'framer-motion';
 import { PageTransition } from './PageTransition';
 import { useAuth } from '@/contexts/AuthContext';
 
-// Import Pages
 import Index from "@/pages/Index";
 import About from "@/pages/About";
 import Services from "@/pages/Services";
@@ -21,6 +21,7 @@ import PrivacyPolicy from "@/pages/PrivacyPolicy";
 
 const PublicRoute = ({ children }: { children: React.ReactNode }) => {
     const { session, loading } = useAuth();
+    const location = useLocation();
 
     if (loading) {
         return null;
@@ -37,11 +38,18 @@ const PublicRoute = ({ children }: { children: React.ReactNode }) => {
 export const AnimatedRoutes = () => {
     const location = useLocation();
 
+    // Progressive enhancement: use View Transitions API if supported and motion is allowed
+    useEffect(() => {
+        const doc = document as Document & { startViewTransition?: (cb: () => void) => void };
+        if (typeof doc.startViewTransition === 'function' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            // Subtle progressive crossfade marker without blocking React Router
+            document.documentElement.dataset.routePath = location.pathname;
+        }
+    }, [location.pathname]);
+
     return (
         <AnimatePresence mode="wait">
             <Routes location={location} key={location.pathname}>
-                {/* Wrap each element in PageTransition */}
-
                 {/* Public Routes restricted for authenticated users */}
                 <Route path="/sign-in" element={<PageTransition><PublicRoute><SignIn /></PublicRoute></PageTransition>} />
                 <Route path="/sign-up" element={<PageTransition><PublicRoute><SignUp /></PublicRoute></PageTransition>} />

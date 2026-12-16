@@ -5,27 +5,26 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter } from "react-router-dom";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import { AuthProvider } from "@/contexts/AuthContext";
-import { FloatingCTA } from "@/components/FloatingCTA";
+import { FloatingLauncher } from "@/components/FloatingLauncher";
 import ScrollToTop from "@/components/ScrollToTop";
 import { AnimatedRoutes } from "@/components/AnimatedRoutes";
-import { N8nChatbot } from "@/components/N8nChatbot";
-
 
 const queryClient = new QueryClient();
-
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <LanguageProvider>
       <TooltipProvider>
         <AuthProvider>
+          <a href="#main-content" className="skip-link">
+            Skip to content
+          </a>
           <Toaster />
           <Sonner />
           <BrowserRouter>
             <ScrollToTop />
             <AnimatedRoutes />
-            <FloatingCTA />
-            <N8nChatbot />
+            <FloatingLauncher />
           </BrowserRouter>
         </AuthProvider>
       </TooltipProvider>

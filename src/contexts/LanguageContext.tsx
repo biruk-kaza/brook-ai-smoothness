@@ -1,6 +1,8 @@
-import React, { createContext, useContext, useState, useCallback, ReactNode } from 'react';
+import React, { createContext, useContext, useState, useCallback, useEffect, ReactNode } from 'react';
 
-type Language = 'en' | 'am';
+export type Language = 'en' | 'am';
+
+const STORAGE_KEY = 'brook-language';
 
 interface LanguageContextType {
   language: Language;
@@ -11,16 +13,40 @@ interface LanguageContextType {
 
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
 
+function getInitialLanguage(): Language {
+  if (typeof window === 'undefined') return 'am';
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved === 'en' || saved === 'am') return saved;
+  } catch {
+    // Ignore storage read errors
+  }
+  return 'am';
+}
+
 export const LanguageProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-  const [language, setLanguage] = useState<Language>('en');
+  const [language, setLanguageState] = useState<Language>(getInitialLanguage);
+
+  useEffect(() => {
+    document.documentElement.lang = language;
+    try {
+      localStorage.setItem(STORAGE_KEY, language);
+    } catch {
+      // Ignore storage write errors
+    }
+  }, [language]);
+
+  const setLanguage = useCallback((lang: Language) => {
+    setLanguageState(lang);
+  }, []);
 
   const t = useCallback(
-    (text: { en: string; am: string }) => text[language],
+    (text: { en: string; am: string }) => text[language] || text.en,
     [language]
   );
 
   const toggleLanguage = useCallback(() => {
-    setLanguage((prev) => (prev === 'en' ? 'am' : 'en'));
+    setLanguageState((prev) => (prev === 'en' ? 'am' : 'en'));
   }, []);
 
   return (

@@ -1,5 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { supabase } from '@/integrations/supabase/client';
+import { supabase, isSupabaseConfigured } from '@/integrations/supabase/client';
 import { useEffect } from 'react';
 import { testimonials as staticTestimonials, pricingPlans as staticPricingPlans, contactInfo as staticContactInfo, heroContent as staticHeroContent, services as staticServices, aboutContent as staticAboutContent, teamMembers as staticTeamMembers } from '@/config/content';
 
@@ -232,6 +232,7 @@ export const useTestimonials = () => {
   const queryClient = useQueryClient();
 
   useEffect(() => {
+    if (!isSupabaseConfigured) return;
     const channel = supabase
       .channel('testimonials-changes')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'testimonials' }, () => {
@@ -247,6 +248,7 @@ export const useTestimonials = () => {
   return useQuery({
     queryKey: ['testimonials'],
     queryFn: async () => {
+      if (!isSupabaseConfigured) return mapStaticTestimonials();
       try {
         const { data, error } = await supabase
           .from('testimonials')
@@ -310,6 +312,7 @@ export const useContactInfo = () => {
   const queryClient = useQueryClient();
 
   useEffect(() => {
+    if (!isSupabaseConfigured) return;
     const channel = supabase
       .channel('contact-info-changes')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'contact_info' }, () => {
@@ -325,6 +328,7 @@ export const useContactInfo = () => {
   return useQuery({
     queryKey: ['contact-info'],
     queryFn: async () => {
+      if (!isSupabaseConfigured) return mapStaticContactInfo();
       try {
         const { data, error } = await supabase
           .from('contact_info')
@@ -363,6 +367,7 @@ export const usePricingPlans = () => {
   const queryClient = useQueryClient();
 
   useEffect(() => {
+    if (!isSupabaseConfigured) return;
     const channel = supabase
       .channel('pricing-plans-changes')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'pricing_plans' }, () => {
@@ -378,6 +383,7 @@ export const usePricingPlans = () => {
   return useQuery({
     queryKey: ['pricing-plans'],
     queryFn: async () => {
+      if (!isSupabaseConfigured) return mapStaticPricingPlans();
       try {
         const { data, error } = await supabase
           .from('pricing_plans')
@@ -439,14 +445,32 @@ export const useDeletePricingPlan = () => {
 // Home / Services / About / Team content
 // These sections now use real database tables (home_content, services_content, service_items, about_content, team_members).
 
+// Helper for tables not present in generated Database types without using `any`
+interface UntypedQueryResult {
+  data: unknown;
+  error: unknown;
+}
+interface UntypedTableClient {
+  select: (columns: string) => {
+    maybeSingle: () => Promise<UntypedQueryResult>;
+    order: (col: string, opts: { ascending: boolean }) => Promise<UntypedQueryResult>;
+  };
+  upsert: (values: unknown) => Promise<{ error: unknown }>;
+  insert: (values: unknown) => Promise<{ error: unknown }>;
+  delete: () => { eq: (col: string, val: unknown) => Promise<{ error: unknown }> };
+}
+const fromTable = (table: string): UntypedTableClient =>
+  (supabase as unknown as { from: (t: string) => UntypedTableClient }).from(table);
+
 // Home Content Hooks
 export const useHomeContent = () => {
   const queryClient = useQueryClient();
 
   useEffect(() => {
+    if (!isSupabaseConfigured) return;
     const channel = supabase
       .channel('home-content-changes')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'home_content' as any }, () => {
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'home_content' }, () => {
         queryClient.invalidateQueries({ queryKey: ['home-content'] });
       })
       .subscribe();
@@ -459,9 +483,9 @@ export const useHomeContent = () => {
   return useQuery({
     queryKey: ['home-content'],
     queryFn: async () => {
+      if (!isSupabaseConfigured) return mapStaticHomeContent();
       try {
-        const { data, error } = await supabase
-          .from('home_content' as any)
+        const { data, error } = await fromTable('home_content')
           .select('*')
           .maybeSingle();
 
@@ -469,7 +493,7 @@ export const useHomeContent = () => {
           console.warn("Error/No data for home content, using fallback");
           return mapStaticHomeContent();
         }
-        return data as unknown as HomeContent;
+        return data as HomeContent;
       } catch (e) {
         return mapStaticHomeContent();
       }
@@ -483,9 +507,7 @@ export const useUpdateHomeContent = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (content: HomeContent) => {
-      const { error } = await supabase
-        .from('home_content' as any)
-        .upsert({ ...content, id: 1 });
+      const { error } = await fromTable('home_content').upsert({ ...content, id: 1 });
       if (error) throw error;
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['home-content'] }),
@@ -497,9 +519,10 @@ export const useServicesContent = () => {
   const queryClient = useQueryClient();
 
   useEffect(() => {
+    if (!isSupabaseConfigured) return;
     const channel = supabase
       .channel('services-content-changes')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'services_content' as any }, () => {
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'services_content' }, () => {
         queryClient.invalidateQueries({ queryKey: ['services-content'] });
       })
       .subscribe();
@@ -512,16 +535,16 @@ export const useServicesContent = () => {
   return useQuery({
     queryKey: ['services-content'],
     queryFn: async () => {
+      if (!isSupabaseConfigured) return mapStaticServicesContent();
       try {
-        const { data, error } = await supabase
-          .from('services_content' as any)
+        const { data, error } = await fromTable('services_content')
           .select('*')
           .maybeSingle();
 
         if (error || !data) {
           return mapStaticServicesContent();
         }
-        return data as unknown as ServicesContent;
+        return data as ServicesContent;
       } catch (e) {
         return mapStaticServicesContent();
       }
@@ -535,9 +558,7 @@ export const useUpdateServicesContent = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (content: ServicesContent) => {
-      const { error } = await supabase
-        .from('services_content' as any)
-        .upsert({ ...content, id: 1 });
+      const { error } = await fromTable('services_content').upsert({ ...content, id: 1 });
       if (error) throw error;
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['services-content'] }),
@@ -549,9 +570,10 @@ export const useServiceItems = () => {
   const queryClient = useQueryClient();
 
   useEffect(() => {
+    if (!isSupabaseConfigured) return;
     const channel = supabase
       .channel('service-items-changes')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'service_items' as any }, () => {
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'service_items' }, () => {
         queryClient.invalidateQueries({ queryKey: ['service-items'] });
       })
       .subscribe();
@@ -564,16 +586,16 @@ export const useServiceItems = () => {
   return useQuery({
     queryKey: ['service-items'],
     queryFn: async () => {
+      if (!isSupabaseConfigured) return mapStaticServiceItems();
       try {
-        const { data, error } = await supabase
-          .from('service_items' as any)
+        const { data, error } = await fromTable('service_items')
           .select('*')
           .order('sort_order', { ascending: true });
 
-        if (error || !data || data.length === 0) {
+        if (error || !data || (data as ServiceItem[]).length === 0) {
           return mapStaticServiceItems();
         }
-        return data as unknown as ServiceItem[];
+        return data as ServiceItem[];
       } catch (e) {
         return mapStaticServiceItems();
       }
@@ -587,7 +609,7 @@ export const useUpdateServiceItem = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (item: ServiceItem) => {
-      const { error } = await supabase.from('service_items' as any).upsert(item);
+      const { error } = await fromTable('service_items').upsert(item);
       if (error) throw error;
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['service-items'] }),
@@ -598,7 +620,7 @@ export const useCreateServiceItem = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (item: ServiceItem) => {
-      const { error } = await supabase.from('service_items' as any).insert(item);
+      const { error } = await fromTable('service_items').insert(item);
       if (error) throw error;
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['service-items'] }),
@@ -609,7 +631,7 @@ export const useDeleteServiceItem = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase.from('service_items' as any).delete().eq('id', id);
+      const { error } = await fromTable('service_items').delete().eq('id', id);
       if (error) throw error;
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['service-items'] }),
@@ -621,9 +643,10 @@ export const useAboutContent = () => {
   const queryClient = useQueryClient();
 
   useEffect(() => {
+    if (!isSupabaseConfigured) return;
     const channel = supabase
       .channel('about-content-changes')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'about_content' as any }, () => {
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'about_content' }, () => {
         queryClient.invalidateQueries({ queryKey: ['about-content'] });
       })
       .subscribe();
@@ -636,16 +659,16 @@ export const useAboutContent = () => {
   return useQuery({
     queryKey: ['about-content'],
     queryFn: async () => {
+      if (!isSupabaseConfigured) return mapStaticAboutContent();
       try {
-        const { data, error } = await supabase
-          .from('about_content' as any)
+        const { data, error } = await fromTable('about_content')
           .select('*')
           .maybeSingle();
 
         if (error || !data) {
           return mapStaticAboutContent();
         }
-        return data as unknown as AboutContent;
+        return data as AboutContent;
       } catch (e) {
         return mapStaticAboutContent();
       }
@@ -659,9 +682,7 @@ export const useUpdateAboutContent = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (content: AboutContent) => {
-      const { error } = await supabase
-        .from('about_content' as any)
-        .upsert({ ...content, id: 1 });
+      const { error } = await fromTable('about_content').upsert({ ...content, id: 1 });
       if (error) throw error;
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['about-content'] }),
@@ -673,9 +694,10 @@ export const useTeamMembers = () => {
   const queryClient = useQueryClient();
 
   useEffect(() => {
+    if (!isSupabaseConfigured) return;
     const channel = supabase
       .channel('team-members-changes')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'team_members' as any }, () => {
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'team_members' }, () => {
         queryClient.invalidateQueries({ queryKey: ['team-members'] });
       })
       .subscribe();
@@ -688,16 +710,16 @@ export const useTeamMembers = () => {
   return useQuery({
     queryKey: ['team-members'],
     queryFn: async () => {
+      if (!isSupabaseConfigured) return mapStaticTeamMembers();
       try {
-        const { data, error } = await supabase
-          .from('team_members' as any)
+        const { data, error } = await fromTable('team_members')
           .select('*')
           .order('sort_order', { ascending: true });
 
-        if (error || !data || data.length === 0) {
+        if (error || !data || (data as TeamMember[]).length === 0) {
           return mapStaticTeamMembers();
         }
-        return data as unknown as TeamMember[];
+        return data as TeamMember[];
       } catch (e) {
         return mapStaticTeamMembers();
       }
@@ -711,7 +733,7 @@ export const useUpdateTeamMember = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (member: TeamMember) => {
-      const { error } = await supabase.from('team_members' as any).upsert(member);
+      const { error } = await fromTable('team_members').upsert(member);
       if (error) throw error;
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['team-members'] }),
@@ -722,7 +744,7 @@ export const useCreateTeamMember = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (member: Omit<TeamMember, 'id' | 'created_at'>) => {
-      const { error } = await supabase.from('team_members' as any).insert(member);
+      const { error } = await fromTable('team_members').insert(member);
       if (error) throw error;
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['team-members'] }),
@@ -733,7 +755,7 @@ export const useDeleteTeamMember = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (id: number) => {
-      const { error } = await supabase.from('team_members' as any).delete().eq('id', id);
+      const { error } = await fromTable('team_members').delete().eq('id', id);
       if (error) throw error;
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['team-members'] }),

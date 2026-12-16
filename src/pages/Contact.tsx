@@ -22,17 +22,18 @@ const Contact: React.FC = () => {
     : contactInfo;
 
   const details = [
-    { label: { en: 'Email', am: 'ኢሜይል' }, value: info.email, href: `mailto:${info.email}` },
-    { label: { en: 'Phone', am: 'ስልክ' }, value: info.phone, href: `tel:${info.phone.replace(/\s/g, '')}` },
-    { label: { en: 'Office', am: 'ቢሮ' }, value: `${t(info.address)}, ${t(info.location)}` },
-    { label: { en: 'Hours', am: 'የስራ ሰዓት' }, value: t(info.hours) },
+    { label: { en: 'Email', am: 'ኢሜይል' }, value: info.email, href: `mailto:${info.email}`, latin: true },
+    { label: { en: 'Phone', am: 'ስልክ' }, value: info.phone, href: `tel:${info.phone.replace(/\s/g, '')}`, latin: true },
+    { label: { en: 'Office', am: 'ቢሮ' }, value: `${t(info.address)}, ${t(info.location)}`, latin: false },
+    { label: { en: 'Hours', am: 'የስራ ሰዓት' }, value: t(info.hours), latin: false },
   ];
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-[var(--paper)]">
       <Navbar />
-      <main>
+      <main id="main-content">
         <SubPageHero
+          eyebrow={t({ en: 'Contact', am: 'ያግኙን' })}
           title={t(uiStrings.getInTouch)}
           description={t({
             en: 'Describe the project or the problem. We will reply with questions or a proposal.',
@@ -40,19 +41,23 @@ const Contact: React.FC = () => {
           })}
         />
 
-        <section className="border-t border-border pb-20 pt-12 md:pb-32 md:pt-20">
+        <section className="section-padding-compact border-t border-[var(--hairline)]">
           <div className="container-custom grid gap-16 md:grid-cols-12">
             <div className="md:col-span-7">
               <ContactForm />
             </div>
 
-            <dl className="rule-list border-y border-border md:col-span-4 md:col-start-9 md:self-start">
+            <dl className="rule-list border-y border-[var(--hairline)] md:col-span-4 md:col-start-9 md:self-start">
               {details.map((item) => (
-                <div key={item.label.en} className="py-5">
-                  <dt className="text-sm text-muted-foreground">{t(item.label)}</dt>
-                  <dd className="mt-1 break-words">
+                <div key={item.label.en} className="py-6">
+                  <dt className="text-[13px] font-medium text-[var(--ink-2)]">{t(item.label)}</dt>
+                  <dd className="mt-1.5 break-words text-[16px] text-[var(--ink)]">
                     {item.href ? (
-                      <a href={item.href} className="link-underline">
+                      <a
+                        href={item.href}
+                        lang={item.latin ? 'en' : undefined}
+                        className="link-underline min-h-11 py-1 tabular-nums"
+                      >
                         {item.value}
                       </a>
                     ) : (
