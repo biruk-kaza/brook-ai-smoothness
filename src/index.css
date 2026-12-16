@@ -1,0 +1,281 @@
+@import "@fontsource/newsreader/latin-400.css";
+@import "@fontsource/newsreader/latin-500.css";
+@import "@fontsource/newsreader/latin-400-italic.css";
+@import "@fontsource/noto-serif-ethiopic/ethiopic-400.css";
+@import "@fontsource/noto-serif-ethiopic/ethiopic-500.css";
+@import "@fontsource/noto-sans-ethiopic/ethiopic-400.css";
+@import "@fontsource/noto-sans-ethiopic/ethiopic-500.css";
+@import "@fontsource/noto-sans-ethiopic/ethiopic-600.css";
+
+@font-face {
+  font-family: 'Sora';
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: url('/fonts/sora-300.ttf') format('truetype');
+}
+@font-face {
+  font-family: 'Sora';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/sora-400.ttf') format('truetype');
+}
+@font-face {
+  font-family: 'Sora';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/sora-500.ttf') format('truetype');
+}
+@font-face {
+  font-family: 'Sora';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/sora-600.ttf') format('truetype');
+}
+@font-face {
+  font-family: 'Sora';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/sora-700.ttf') format('truetype');
+}
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+  BROOK AI design tokens
+  Palette: river stone (neutrals with a faint green cast) + deep water green.
+  Light is the default; dark follows the system setting.
+  Spacing rhythm: 4 / 8 / 16 / 24 / 40 / 64 / 96 / 144.
+*/
+@layer base {
+  :root {
+    --background: 60 20% 95%;
+    --foreground: 146 18% 8%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 146 18% 8%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 146 18% 8%;
+
+    --primary: 169 86% 19%;
+    --primary-foreground: 60 20% 95%;
+
+    --secondary: 110 10% 90%;
+    --secondary-foreground: 150 22% 10%;
+
+    --muted: 110 10% 90%;
+    --muted-foreground: 147 5% 43%;
+
+    --accent: 110 12% 89%;
+    --accent-foreground: 150 22% 10%;
+
+    --destructive: 0 68% 42%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 136 10% 83%;
+    --input: 136 10% 69%;
+    --ring: 169 86% 22%;
+
+    --radius: 0.25rem;
+
+    --sidebar-background: 100 20% 98%;
+    --sidebar-foreground: 150 22% 10%;
+    --sidebar-primary: 168 78% 20%;
+    --sidebar-primary-foreground: 100 20% 98%;
+    --sidebar-accent: 110 12% 89%;
+    --sidebar-accent-foreground: 150 22% 10%;
+    --sidebar-border: 140 8% 84%;
+    --sidebar-ring: 168 78% 24%;
+
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --duration-fast: 150ms;
+    --duration-base: 220ms;
+
+    color-scheme: light;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --background: 160 29% 6%;
+      --foreground: 140 18% 92%;
+
+      --card: 160 24% 8.5%;
+      --card-foreground: 140 18% 92%;
+
+      --popover: 160 24% 8.5%;
+      --popover-foreground: 140 18% 92%;
+
+      --primary: 166 58% 56%;
+      --primary-foreground: 160 29% 6%;
+
+      --secondary: 160 16% 13%;
+      --secondary-foreground: 140 18% 90%;
+
+      --muted: 160 16% 13%;
+      --muted-foreground: 150 9% 62%;
+
+      --accent: 160 16% 15%;
+      --accent-foreground: 140 18% 92%;
+
+      --destructive: 0 72% 62%;
+      --destructive-foreground: 160 29% 6%;
+
+      --border: 160 14% 17%;
+      --input: 160 14% 24%;
+      --ring: 166 58% 56%;
+
+      --sidebar-background: 160 24% 8.5%;
+      --sidebar-foreground: 140 18% 90%;
+      --sidebar-primary: 166 58% 56%;
+      --sidebar-primary-foreground: 160 29% 6%;
+      --sidebar-accent: 160 16% 15%;
+      --sidebar-accent-foreground: 140 18% 92%;
+      --sidebar-border: 160 14% 17%;
+      --sidebar-ring: 166 58% 56%;
+
+      color-scheme: dark;
+    }
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased overflow-x-hidden;
+    font-size: 1rem;
+    line-height: 1.65;
+  }
+
+  h1, h2, h3 {
+    @apply font-serif;
+    font-weight: 400;
+    letter-spacing: -0.015em;
+    line-height: 1.08;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    @apply bg-primary/20 text-foreground;
+  }
+
+  :focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  /* One page container: 12-column grid on a 1200px measure. */
+  .container-custom {
+    @apply mx-auto w-full max-w-[1200px] px-5 md:px-10;
+  }
+
+  .section-padding {
+    @apply py-16 md:py-28;
+  }
+
+  /* Text link: underline is the hover state, colour never changes. */
+  .link-underline {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-repeat: no-repeat;
+    background-position: 0 100%;
+    background-size: 0 1px;
+    transition: background-size var(--duration-base) var(--ease-out);
+  }
+  .link-underline:hover,
+  .link-underline[aria-current="page"] {
+    background-size: 100% 1px;
+  }
+
+  /* Display type scale */
+  .display-xl {
+    @apply font-serif text-[2.75rem] leading-[1.02] md:text-[4.75rem] lg:text-[5.5rem];
+    letter-spacing: -0.025em;
+    font-weight: 400;
+  }
+  .display-lg {
+    @apply font-serif text-[2.25rem] leading-[1.06] md:text-[3.5rem];
+    letter-spacing: -0.02em;
+    font-weight: 400;
+  }
+  .display-md {
+    @apply font-serif text-[1.75rem] leading-[1.12] md:text-[2.25rem];
+    letter-spacing: -0.015em;
+    font-weight: 400;
+  }
+  .lede {
+    @apply text-base md:text-lg text-muted-foreground max-w-[56ch];
+    line-height: 1.7;
+  }
+
+  /* Hairline-ruled list rows used for services, plans, contact details */
+  .rule-list > * + * {
+    @apply border-t border-border;
+  }
+
+  /* One-time line draw for the hero stream */
+  .stream-draw {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: stream-draw 2.4s var(--ease-out) 0.2s forwards;
+  }
+  @keyframes stream-draw {
+    to { stroke-dashoffset: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .stream-draw {
+      stroke-dashoffset: 0;
+      animation: none;
+    }
+  }
+}
+
+/* n8n injects its stylesheet after ours; :root:root outranks its pink defaults. */
+:root:root {
+  --chat--color--primary: hsl(var(--primary));
+  --chat--color-primary: hsl(var(--primary));
+  --chat--color--primary-shade-50: hsl(var(--primary));
+  --chat--color--primary--shade-100: hsl(var(--primary));
+  --chat--color--secondary: hsl(var(--primary));
+  --chat--color-secondary: hsl(var(--primary));
+  --chat--toggle--background: hsl(var(--primary));
+  --chat--toggle--hover--background: hsl(var(--foreground));
+  --chat--toggle--active--background: hsl(var(--foreground));
+  --chat--header--background: hsl(var(--foreground));
+  --chat--message--user--background: hsl(var(--primary));
+  --chat--toggle--color: hsl(var(--primary-foreground));
+  --chat--border-radius: 4px;
+  --chat--toggle--size: 52px;
+  --chat--window--width: min(400px, calc(100vw - 32px));
+  --chat--font-family: 'Sora', 'Noto Sans Ethiopic', system-ui, sans-serif;
+}
