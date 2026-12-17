@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -10,64 +10,62 @@ interface Props {
   showHeading?: boolean;
 }
 
-function formatPrice(raw: string): string {
+function parsePriceValue(raw: string): number {
+  if (!raw || /custom/i.test(raw)) return Number.POSITIVE_INFINITY;
+  const num = Number(raw.replace(/[^0-9.]/g, ''));
+  return Number.isFinite(num) && num > 0 ? num : Number.POSITIVE_INFINITY;
+}
+
+function formatPriceDisplay(raw: string): string {
   if (!raw || /custom/i.test(raw)) return raw;
-  const digits = raw.replace(/,/g, '').trim();
-  const num = Number(digits);
-  return Number.isFinite(num) && digits !== '' ? num.toLocaleString('en-US') : raw;
+  const num = Number(raw.replace(/,/g, ''));
+  return Number.isFinite(num) ? num.toLocaleString('en-US') : raw;
 }
 
 export const PricingSection: React.FC<Props> = ({ showHeading = true }) => {
   const { t, language } = useLanguage();
   const { data: pricingPlans, isLoading, isError } = usePricingPlans();
 
+  const sortedPlans = useMemo(() => {
+    if (!pricingPlans) return [];
+    return [...pricingPlans].sort((a, b) => parsePriceValue(a.price) - parsePriceValue(b.price));
+  }, [pricingPlans]);
+
   return (
     <section
-      className="section-padding border-t border-[var(--hairline)]"
+      className="section-padding"
       aria-labelledby={showHeading ? 'pricing-heading' : undefined}
     >
       <div className="container-custom">
         {showHeading && (
-          <div className="grid gap-6 md:grid-cols-12">
-            <div className="md:col-span-6">
-              <p className="eyebrow mb-3">{t({ en: 'Pricing', am: 'የዋጋ ዝርዝር' })}</p>
+          <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+            <div>
               <h2 id="pricing-heading" className="display-lg">
                 {t(uiStrings.pricingPlans)}
               </h2>
             </div>
-            <p className="lede md:col-span-5 md:col-start-8 md:self-end">
+            <p className="lede md:max-w-[44ch]">
               {t({
-                en: 'Monthly plans priced in Ethiopian birr. Larger organisations get a quote.',
-                am: 'በኢትዮጵያ ብር የተተመኑ ወርሃዊ ዕቅዶች። ለትላልቅ ድርጅቶች ዋጋ በጥያቄ ይሰጣል።',
+                en: 'Predictable monthly retainers in Ethiopian birr. Custom scopes available for enterprise systems.',
+                am: 'በኢትዮጵያ ብር የተተመኑ ወርሃዊ ዕቅዶች። ለትላልቅ ድርጅቶች ብጁ ዋጋ ይዘጋጃል።',
               })}
             </p>
           </div>
         )}
 
         {isLoading ? (
-          <div className={`${showHeading ? 'mt-14 md:mt-20' : ''} grid border-y border-[var(--hairline)] lg:grid-cols-3 lg:divide-x lg:divide-[var(--hairline)]`}>
+          <div className={`${showHeading ? 'mt-12' : ''} grid gap-6 md:grid-cols-3`}>
             {[0, 1, 2].map((n) => (
-              <div key={n} className="space-y-6 py-10 lg:px-8">
-                <div className="h-7 w-40 animate-pulse bg-[var(--paper-2)]" />
-                <div className="h-12 w-48 animate-pulse bg-[var(--paper-2)]" />
-                <div className="h-10 w-36 animate-pulse bg-[var(--paper-2)]" />
-                <div className="space-y-3 pt-4">
-                  <div className="h-4 w-full animate-pulse bg-[var(--paper-2)]" />
-                  <div className="h-4 w-5/6 animate-pulse bg-[var(--paper-2)]" />
-                  <div className="h-4 w-4/5 animate-pulse bg-[var(--paper-2)]" />
-                </div>
-              </div>
+              <div key={n} className="studio-card h-96 animate-pulse p-6" />
             ))}
           </div>
-        ) : isError || !pricingPlans?.length ? (
-          <p className="mt-12 text-[var(--ink-2)]">
+        ) : isError || !sortedPlans.length ? (
+          <p className="mt-12 text-muted-foreground">
             {t({ en: 'Pricing is unavailable right now. Contact us for a quote.', am: 'ዋጋ አሁን አይገኝም። ዋጋ ለማግኘት ያግኙን።' })}
           </p>
         ) : (
-          <div
-            className={`${showHeading ? 'mt-14 md:mt-20' : ''} grid border-y border-[var(--hairline)] lg:grid-cols-3 lg:divide-x lg:divide-[var(--hairline)]`}
-          >
-            {pricingPlans.map((plan) => {
+          <div className={`${showHeading ? 'mt-12' : ''} grid gap-6 md:grid-cols-3`}>
+            {sortedPlans.map((plan) => {
               const features = language === 'en' ? plan.features_en : plan.features_am;
               const name = language === 'en' ? plan.name_en : plan.name_am;
               const description = language === 'en' ? plan.description_en : plan.description_am;
@@ -77,57 +75,58 @@ export const PricingSection: React.FC<Props> = ({ showHeading = true }) => {
               return (
                 <article
                   key={plan.id}
-                  className="flex min-w-0 flex-col border-t border-[var(--hairline)] py-10 first:border-t-0 lg:border-t-0 lg:px-8 lg:first:pl-0 lg:last:pr-0"
+                  className={`studio-card relative flex flex-col justify-between p-8 ${
+                    plan.highlighted
+                      ? 'panel'
+                      : ''
+                  }`}
                 >
                   <div>
-                    <div className="flex flex-wrap items-baseline justify-between gap-2">
-                      <h3 className="display-md text-[var(--ink)]">{name}</h3>
+                    <div className="flex items-center justify-between gap-3">
+                      <h3 className="display-md text-foreground">{name}</h3>
                       {plan.highlighted && (
-                        <span className="whitespace-nowrap text-[13px] font-medium text-[var(--forest)]">
+                        <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-primary">
                           {t(uiStrings.mostPopular)}
                         </span>
                       )}
                     </div>
-                    <p className="mt-3 min-h-[3.25rem] text-[15px] leading-[1.65] text-[var(--ink-2)]">
-                      {description}
-                    </p>
 
-                    <p className="mt-8 flex items-baseline gap-2 border-b border-[var(--hairline)] pb-6">
+                    <p className="mt-2 min-h-[2.75rem] text-sm text-muted-foreground">{description}</p>
+
+                    <div className="mt-6 flex items-baseline gap-1.5 border-b border-border pb-6">
                       {isCustom ? (
-                        <span className="font-serif text-4xl text-[var(--ink)]">
+                        <span className="text-5xl font-light tracking-tight text-foreground">
                           {t({ en: 'Custom', am: 'ብጁ' })}
                         </span>
                       ) : (
                         <>
-                          <span className="font-serif text-4xl tabular-nums text-[var(--ink)]">
-                            {formatPrice(plan.price)}
+                          <span className="text-5xl font-light tracking-tight tabular-nums text-foreground">
+                            {formatPriceDisplay(plan.price)}
                           </span>
-                          <span className="whitespace-nowrap text-sm text-[var(--ink-2)]">
-                            <span lang="en">{plan.currency}</span> {period}
+                          <span className="text-xs font-medium text-muted-foreground">
+                            {plan.currency} {period}
                           </span>
                         </>
                       )}
-                    </p>
+                    </div>
 
-                    <ul className="mt-6 space-y-3.5">
+                    <ul className="mt-6 space-y-3">
                       {features?.map((feature, i) => (
-                        <li key={i} className="flex items-start gap-3 text-[15px] leading-[1.6] text-[var(--ink)]">
-                          <Check className="mt-1 size-4 shrink-0 text-[var(--forest)]" strokeWidth={1.75} aria-hidden="true" />
+                        <li key={i} className="flex items-start gap-2.5 text-sm text-foreground/90">
+                          <Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
                           <span>{feature}</span>
                         </li>
                       ))}
                     </ul>
                   </div>
 
-                  <div className="mt-auto pt-10">
-                    <Button
-                      asChild
-                      variant={plan.highlighted ? 'default' : 'outline'}
-                      className="w-full"
-                    >
-                      <Link to="/contact">{t(uiStrings.choosePackage)}</Link>
-                    </Button>
-                  </div>
+                  <Button
+                    asChild
+                    variant={plan.highlighted ? 'default' : 'outline'}
+                    className="mt-8 w-full"
+                  >
+                    <Link to="/contact">{t(uiStrings.choosePackage)}</Link>
+                  </Button>
                 </article>
               );
             })}

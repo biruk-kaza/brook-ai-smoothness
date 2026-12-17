@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { Session, User } from "@supabase/supabase-js";
-import { supabase, isSupabaseConfigured } from "@/integrations/supabase/client";
+import { supabase } from "@/integrations/supabase/client";
 
 const REMEMBER_ME_KEY = "auth_remember_me";
 
@@ -28,10 +28,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!isSupabaseConfigured) {
-      setLoading(false);
-      return;
-    }
     // Check if this is a new browser session without "Remember Me"
     const checkRememberMe = async () => {
       const rememberMe = localStorage.getItem(REMEMBER_ME_KEY);

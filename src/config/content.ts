@@ -311,7 +311,7 @@ export const contactInfo = {
     am: "አዲስ አበባ፣ ኢትዮጵያ",
   },
   address: {
-    en: "kazanchis, osak business center",
+    en: "Kazanchis, Osak Business Center",
     am: "ካዛንቺስ፣ ኦሳክ ቢዝነስ ሴንተር",
   },
   email: "birukkida825@gmail.com",
@@ -378,5 +378,4 @@ export const uiStrings = {
   scheduleCall: { en: "Schedule a Call", am: "ጥሪ ያስይዙ" },
   backToHome: { en: "Back to Home", am: "ወደ መነሻ ተመለስ" },
   features: { en: "Features", am: "ባህሪያት" },
-  dashboard: { en: "Dashboard", am: "ዳሽቦርድ" },
 };

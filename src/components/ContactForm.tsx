@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -9,23 +9,18 @@ import { Label } from "@/components/ui/label";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { toast } from "sonner";
 import { Loader2, ArrowRight } from "lucide-react";
-import { supabase, isSupabaseConfigured } from "@/integrations/supabase/client";
-import { useNavigate } from "react-router-dom";
 
 const contactSchema = z.object({
-  name: z.string().min(2, "Name is required"),
-  email: z.string().email("Invalid email address"),
-  subject: z.string().min(5, "Subject must be at least 5 characters"),
-  message: z.string().min(10, "Message must be at least 10 characters"),
+  name: z.string().min(2, "Name must be at least 2 characters"),
+  email: z.string().email("Please enter a valid email address"),
+  subject: z.string().min(4, "Subject must be at least 4 characters"),
+  message: z.string().min(10, "Please share at least 10 characters about your project"),
 });
 
 type ContactValues = z.infer<typeof contactSchema>;
 
 export const ContactForm = () => {
   const [loading, setLoading] = useState(false);
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [checkingAuth, setCheckingAuth] = useState(true);
-  const navigate = useNavigate();
   const { t } = useLanguage();
 
   const {
@@ -37,170 +32,118 @@ export const ContactForm = () => {
     resolver: zodResolver(contactSchema),
   });
 
-  useEffect(() => {
-    if (!isSupabaseConfigured) {
-      setCheckingAuth(false);
-      return;
-    }
-
-    const checkAuth = async () => {
-      const {
-        data: { session },
-      } = await supabase.auth.getSession();
-      setIsAuthenticated(!!session);
-      setCheckingAuth(false);
-    };
-
-    checkAuth();
-
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
-      setIsAuthenticated(!!session);
-    });
-
-    return () => subscription.unsubscribe();
-  }, []);
-
   const onSubmit = async (data: ContactValues) => {
-    if (!isAuthenticated) {
-      toast.error("Please sign in to send a message", {
-        action: {
-          label: "Sign In",
-          onClick: () => navigate("/sign-in"),
-        },
-      });
-      return;
-    }
-
     setLoading(true);
     try {
       const { sendContactEmail } = await import("@/lib/email");
       const result = await sendContactEmail(data);
 
       if (result.success) {
-        toast.success("Message sent successfully! We'll get back to you soon.");
+        toast.success(
+          t({
+            en: "Message sent. We will reply within one working day.",
+            am: "መልእክትዎ ተልኳል። በአንድ የስራ ቀን ውስጥ እንመልሳለን።",
+          })
+        );
         reset();
       } else {
         toast.error(result.error || "Failed to send message. Please try again.");
       }
     } catch (error) {
       console.error("Error sending email:", error);
-      toast.error("Failed to send message. Please try again or contact us directly.");
+      toast.error("Failed to send message. Please try again or reach us directly via email.");
     } finally {
       setLoading(false);
     }
   };
 
-  const fieldDisabled = !isAuthenticated || checkingAuth;
   const errorId = (field: string) => `${field}-error`;
 
-  const Field = ({
-    id,
-    label,
-    error,
-    children,
-  }: {
-    id: keyof ContactValues;
-    label: string;
-    error?: string;
-    children: React.ReactNode;
-  }) => (
-    <div className="space-y-2">
-      <Label htmlFor={id} className="text-[14px] font-medium text-[var(--ink)]">
-        {label}
-      </Label>
-      {children}
-      {error && (
-        <p id={errorId(id)} role="alert" className="text-sm text-[var(--error)]">
-          {error}
-        </p>
-      )}
-    </div>
-  );
-
   return (
-    <form
-      onSubmit={handleSubmit(onSubmit)}
-      noValidate
-      className="space-y-6"
-      aria-describedby={!isAuthenticated && !checkingAuth ? "auth-note" : undefined}
-    >
-      {!isAuthenticated && !checkingAuth && (
-        <p
-          id="auth-note"
-          className="border-l-2 border-[var(--forest)] bg-[var(--paper-2)] px-4 py-3 text-[15px] text-[var(--ink)]"
-        >
-          {t({
-            en: "You need to be signed in to send a message.",
-            am: "መልእክት ለመላክ መግባት ያስፈልግዎታል።",
-          })}{" "}
-          <button
-            type="button"
-            className="link-underline py-0.5 font-medium text-[var(--forest)]"
-            onClick={() => navigate("/sign-in")}
-          >
-            {t({ en: "Sign in", am: "ይግቡ" })}
-          </button>
-        </p>
-      )}
+    <form onSubmit={handleSubmit(onSubmit)} noValidate className="studio-card space-y-5 p-6 sm:p-8">
+      <div className="grid gap-5 sm:grid-cols-2">
+        <div className="space-y-2">
+          <Label htmlFor="name">{t({ en: "Name", am: "ስም" })}</Label>
+          <Input
+            id="name"
+            placeholder="Abebe Kebede"
+            autoComplete="name"
+            aria-invalid={!!errors.name}
+            aria-describedby={errors.name ? errorId("name") : undefined}
+            {...register("name")}
+          />
+          {errors.name && (
+            <p id={errorId("name")} role="alert" className="text-xs text-destructive">
+              {errors.name.message}
+            </p>
+          )}
+        </div>
 
-      <Field id="name" label={t({ en: "Name", am: "ስም" })} error={errors.name?.message}>
-        <Input
-          id="name"
-          autoComplete="name"
-          aria-invalid={!!errors.name}
-          aria-describedby={errors.name ? errorId("name") : undefined}
-          {...register("name")}
-          disabled={fieldDisabled}
-        />
-      </Field>
+        <div className="space-y-2">
+          <Label htmlFor="email">{t({ en: "Email", am: "ኢሜይል" })}</Label>
+          <Input
+            id="email"
+            type="email"
+            placeholder="you@company.com"
+            autoComplete="email"
+            aria-invalid={!!errors.email}
+            aria-describedby={errors.email ? errorId("email") : undefined}
+            {...register("email")}
+          />
+          {errors.email && (
+            <p id={errorId("email")} role="alert" className="text-xs text-destructive">
+              {errors.email.message}
+            </p>
+          )}
+        </div>
+      </div>
 
-      <Field id="email" label={t({ en: "Email", am: "ኢሜይል" })} error={errors.email?.message}>
-        <Input
-          id="email"
-          type="email"
-          autoComplete="email"
-          aria-invalid={!!errors.email}
-          aria-describedby={errors.email ? errorId("email") : undefined}
-          {...register("email")}
-          disabled={fieldDisabled}
-        />
-      </Field>
-
-      <Field id="subject" label={t({ en: "Subject", am: "ርዕሰ ጉዳይ" })} error={errors.subject?.message}>
+      <div className="space-y-2">
+        <Label htmlFor="subject">{t({ en: "Project or Subject", am: "ርዕሰ ጉዳይ" })}</Label>
         <Input
           id="subject"
+          placeholder={t({ en: "Workflow automation, web app, or advisory", am: "የስራ ፍሰት አውቶሜሽን፣ የድር መተግበሪያ ወይም ምክክር" })}
           aria-invalid={!!errors.subject}
           aria-describedby={errors.subject ? errorId("subject") : undefined}
           {...register("subject")}
-          disabled={fieldDisabled}
         />
-      </Field>
+        {errors.subject && (
+          <p id={errorId("subject")} role="alert" className="text-xs text-destructive">
+            {errors.subject.message}
+          </p>
+        )}
+      </div>
 
-      <Field id="message" label={t({ en: "Message", am: "መልእክት" })} error={errors.message?.message}>
+      <div className="space-y-2">
+        <Label htmlFor="message">{t({ en: "Message", am: "መልእክት" })}</Label>
         <Textarea
           id="message"
-          className="min-h-[160px]"
+          placeholder={t({
+            en: "Tell us what you want to automate or build, your timeline, and any tools you currently use...",
+            am: "ምን ማሳለጥ ወይም መገንባት እንደሚፈልጉ፣ የጊዜ ሰሌዳዎን እና የሚጠቀሙባቸውን መሳሪያዎች ይንገሩን...",
+          })}
+          className="min-h-[150px]"
           aria-invalid={!!errors.message}
           aria-describedby={errors.message ? errorId("message") : undefined}
           {...register("message")}
-          disabled={fieldDisabled}
         />
-      </Field>
+        {errors.message && (
+          <p id={errorId("message")} role="alert" className="text-xs text-destructive">
+            {errors.message.message}
+          </p>
+        )}
+      </div>
 
-      <Button type="submit" size="lg" className="w-full sm:w-auto" disabled={loading || fieldDisabled}>
+      <Button type="submit" size="lg" className="w-full sm:w-auto" disabled={loading}>
         {loading ? (
           <>
             <Loader2 className="animate-spin" />
             {t({ en: "Sending…", am: "በመላክ ላይ…" })}
           </>
-        ) : !isAuthenticated ? (
-          t({ en: "Sign in to send", am: "ለመላክ ይግቡ" })
         ) : (
           <>
             {t({ en: "Send message", am: "መልእክት ይላኩ" })}
-            <ArrowRight />
+            <ArrowRight className="size-4" />
           </>
         )}
       </Button>

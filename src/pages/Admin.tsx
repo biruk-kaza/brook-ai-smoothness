@@ -1,35 +1,15 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
-import {
-  Lock,
-  LogOut,
-  Users,
-  Phone,
-  CreditCard,
-  Plus,
-  Trash2,
-  Save,
-  Home,
-  Briefcase,
-  Info,
-  PanelLeftClose,
-  PanelLeftOpen,
-  ArrowLeft,
-  ArrowRight,
-  Star,
-} from 'lucide-react';
-import { supabase } from '@/integrations/supabase/client';
+import { Lock, LogOut, Users, Phone, CreditCard, Plus, Trash2, Save, Home, Briefcase, Info, Star } from 'lucide-react';
+import { supabase } from "@/integrations/supabase/client";
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext';
-import { useLanguage } from '@/contexts/LanguageContext';
-import { AuthShell } from '@/components/AuthShell';
-import { BrookLines } from '@/components/BrookLines';
-import { BrookLogoMark, LanguageSegmentedControl } from '@/components/Navbar';
 import {
   useTestimonials,
   useUpdateTestimonial,
@@ -65,70 +45,12 @@ import {
   TeamMember,
 } from '@/hooks/useSiteContent';
 
-type TabKey = 'home' | 'services' | 'about' | 'testimonials' | 'contact' | 'pricing';
-
-const ALLOWED_ADMIN_EMAILS = ['birukkida825@gmail.com', 'kidanebiruk33@gmail.com'];
-
-const DashboardSkeleton: React.FC<{ rows?: number }> = ({ rows = 3 }) => (
-  <div className="space-y-6">
-    <div className="flex items-center justify-between border-b border-[var(--hairline)] pb-5">
-      <div className="h-7 w-48 animate-pulse bg-[var(--paper-2)]" />
-      <div className="h-11 w-32 animate-pulse bg-[var(--paper-2)]" />
-    </div>
-    <div className="rule-list border-y border-[var(--hairline)]">
-      {Array.from({ length: rows }).map((_, i) => (
-        <div key={i} className="flex items-center justify-between gap-4 py-5">
-          <div className="space-y-2 flex-1">
-            <div className="h-5 w-44 animate-pulse bg-[var(--paper-2)]" />
-            <div className="h-4 w-72 max-w-full animate-pulse bg-[var(--paper-2)]" />
-          </div>
-          <div className="flex gap-2">
-            <div className="h-11 w-16 animate-pulse bg-[var(--paper-2)]" />
-            <div className="h-11 w-11 animate-pulse bg-[var(--paper-2)]" />
-          </div>
-        </div>
-      ))}
-    </div>
-  </div>
-);
-
-const EmptyState: React.FC<{
-  title: string;
-  description: string;
-  actionLabel: string;
-  onAction: () => void;
-}> = ({ title, description, actionLabel, onAction }) => (
-  <div className="border-y border-[var(--hairline)] py-16 text-center">
-    <BrookLines variant="empty" className="mb-6" />
-    <h3 className="display-md text-[var(--ink)]">{title}</h3>
-    <p className="mx-auto mt-2 max-w-[44ch] text-[15px] text-[var(--ink-2)]">{description}</p>
-    <Button onClick={onAction} className="mt-6">
-      <Plus strokeWidth={1.5} />
-      {actionLabel}
-    </Button>
-  </div>
-);
-
-const FieldGroup: React.FC<{ id: string; label: string; children: React.ReactNode }> = ({
-  id,
-  label,
-  children,
-}) => (
-  <div className="space-y-2">
-    <Label htmlFor={id} className="text-[14px] font-medium text-[var(--ink)]">
-      {label}
-    </Label>
-    {children}
-  </div>
-);
-
 const AdminLogin: React.FC = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const { session } = useAuth();
-  const { t } = useLanguage();
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -153,79 +75,69 @@ const AdminLogin: React.FC = () => {
   };
 
   if (session) {
-    if (!session.user.email || !ALLOWED_ADMIN_EMAILS.includes(session.user.email)) {
+    const allowedEmails = ['birukkida825@gmail.com', 'kidanebiruk33@gmail.com'];
+    if (!session.user.email || !allowedEmails.includes(session.user.email)) {
       return (
-        <AuthShell>
-          <div className="w-full max-w-[440px] rounded-[2px] border border-[var(--hairline)] bg-[var(--paper)] p-8 text-center">
-            <span className="mx-auto mb-5 inline-flex h-12 w-12 items-center justify-center rounded-[2px] bg-[var(--error-soft)] text-[var(--error)]">
-              <LogOut className="size-5" strokeWidth={1.5} />
-            </span>
-            <h1 className="display-md text-[var(--ink)]">
-              {t({ en: 'Access denied', am: 'መዳረሻ ተከልክሏል' })}
-            </h1>
-            <p className="mt-3 text-[15px] text-[var(--ink-2)]">
-              You are logged in as <span lang="en">{session.user.email}</span>, which does not have administrator access.
-            </p>
-            <Button variant="outline" size="lg" onClick={() => supabase.auth.signOut()} className="mt-8 w-full">
-              {t({ en: 'Sign out', am: 'ውጣ' })}
-            </Button>
-          </div>
-        </AuthShell>
+        <div className="min-h-screen bg-background flex items-center justify-center p-4">
+          <Card className="w-full max-w-md">
+            <CardHeader className="text-center">
+              <LogOut className="w-12 h-12 text-destructive mx-auto mb-4" />
+              <CardTitle className="text-destructive">Access Denied</CardTitle>
+            </CardHeader>
+            <CardContent className="text-center space-y-4">
+              <p>You are logged in as {session.user.email}, but this account does not have admin privileges.</p>
+              <Button
+                variant="outline"
+                onClick={() => supabase.auth.signOut()}
+                className="w-full"
+              >
+                Sign Out
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
       );
     }
-    return null;
+    return null; // Should verify email in parent component
   }
 
   return (
-    <AuthShell>
-      <div className="w-full max-w-[440px] rounded-[2px] border border-[var(--hairline)] bg-[var(--paper)] p-7 sm:p-10">
-        <div className="mb-8">
-          <span className="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-[2px] border border-[var(--hairline)] bg-[var(--paper-2)] text-[var(--forest)]">
-            <Lock className="size-4" strokeWidth={1.5} />
-          </span>
-          <h1 className="display-md text-[var(--ink)]">
-            {t({ en: 'Admin access', am: 'የአስተዳዳሪ መግቢያ' })}
-          </h1>
-          <p className="mt-2 text-[15px] text-[var(--ink-2)]">
-            {t({ en: 'Sign in with an authorized account to manage site content.', am: 'የጣቢያውን ይዘት ለማስተዳደር በተፈቀደ መለያ ይግቡ።' })}
-          </p>
-        </div>
-
-        <form onSubmit={handleLogin} className="space-y-5">
-          <FieldGroup id="admin-email" label={t({ en: 'Email', am: 'ኢሜይል' })}>
-            <Input
-              id="admin-email"
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              autoComplete="email"
-              aria-invalid={!!error}
-              required
-            />
-          </FieldGroup>
-          <FieldGroup id="admin-password" label={t({ en: 'Password', am: 'የይለፍ ቃል' })}>
-            <Input
-              id="admin-password"
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              autoComplete="current-password"
-              aria-invalid={!!error}
-              required
-            />
-          </FieldGroup>
-          {error && (
-            <p role="alert" className="text-sm text-[var(--error)]">
-              {error}
-            </p>
-          )}
-          <Button type="submit" size="lg" className="w-full" disabled={loading}>
-            {loading ? t({ en: 'Signing in…', am: 'በመግባት ላይ…' }) : t({ en: 'Sign in', am: 'ይግቡ' })}
-            {!loading && <ArrowRight />}
-          </Button>
-        </form>
-      </div>
-    </AuthShell>
+    <div className="min-h-screen bg-background flex items-center justify-center p-4">
+      <Card className="w-full max-w-md">
+        <CardHeader className="text-center">
+          <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-4">
+            <Lock className="w-8 h-8 text-primary" />
+          </div>
+          <CardTitle>Admin Access</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={handleLogin} className="space-y-4">
+            <div>
+              <Input
+                type="email"
+                placeholder="Email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="bg-background/50 mb-2"
+                required
+              />
+              <Input
+                type="password"
+                placeholder="Password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="bg-background/50"
+                required
+              />
+              {error && <p className="text-destructive text-sm mt-1">{error}</p>}
+            </div>
+            <Button type="submit" className="w-full" disabled={loading}>
+              {loading ? 'Logging in...' : 'Login'}
+            </Button>
+          </form>
+        </CardContent>
+      </Card>
+    </div>
   );
 };
 
@@ -236,11 +148,6 @@ const TestimonialsTab: React.FC = () => {
   const deleteMutation = useDeleteTestimonial();
   const [editingId, setEditingId] = useState<number | null>(null);
   const [formData, setFormData] = useState<Partial<Testimonial>>({});
-
-  const startNew = () => {
-    setEditingId(0);
-    setFormData({ rating: 5, name: '', content_en: '', content_am: '', role_en: '', role_am: '' });
-  };
 
   const handleEdit = (testimonial: Testimonial) => {
     setEditingId(testimonial.id);
@@ -258,6 +165,7 @@ const TestimonialsTab: React.FC = () => {
         await updateMutation.mutateAsync(formData as Testimonial);
         toast.success('Testimonial updated');
       } else {
+        const { id, created_at, ...newTestimonial } = formData;
         await createMutation.mutateAsync({
           name: formData.name!,
           role_en: formData.role_en || '',
@@ -283,134 +191,107 @@ const TestimonialsTab: React.FC = () => {
     }
   };
 
-  if (isLoading) return <DashboardSkeleton rows={3} />;
+  if (isLoading) return <div className="text-center py-8">Loading...</div>;
 
   return (
-    <div className="space-y-8">
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--hairline)] pb-5">
-        <div>
-          <h2 className="display-md">Testimonials</h2>
-          <p className="mt-1 text-sm text-[var(--ink-2)]">Client quotes shown on Home and Testimonials pages.</p>
-        </div>
-        <Button onClick={startNew}>
-          <Plus strokeWidth={1.5} /> Add testimonial
+    <div className="space-y-6">
+      <div className="flex justify-between items-center">
+        <h2 className="text-xl font-semibold">Testimonials</h2>
+        <Button onClick={() => { setEditingId(0); setFormData({ rating: 5, name: '', content_en: '', content_am: '', role_en: '', role_am: '' }); }}>
+          <Plus className="w-4 h-4 mr-2" /> Add New
         </Button>
       </div>
 
-      {editingId !== null && (
-        <div className="space-y-5 border border-[var(--hairline-strong)] bg-[var(--paper-2)]/50 p-6 rounded-[2px]">
-          <div className="grid gap-5 md:grid-cols-2">
-            <FieldGroup id="t-name" label="Name">
-              <Input
-                id="t-name"
-                value={formData.name || ''}
-                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+      {(editingId !== null) && (
+        <Card>
+          <CardContent className="pt-6 space-y-4">
+            <div className="grid md:grid-cols-2 gap-4">
+              <div>
+                <Label>Name</Label>
+                <Input
+                  value={formData.name || ''}
+                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                />
+              </div>
+              <div>
+                <Label>Rating (1-5)</Label>
+                <Input
+                  type="number"
+                  min={1}
+                  max={5}
+                  value={formData.rating !== undefined ? formData.rating : 5}
+                  onChange={(e) => {
+                    const val = parseInt(e.target.value);
+                    setFormData({ ...formData, rating: isNaN(val) ? 5 : Math.max(1, Math.min(5, val)) });
+                  }}
+                />
+              </div>
+            </div>
+            <div className="grid md:grid-cols-2 gap-4">
+              <div>
+                <Label>Role (English)</Label>
+                <Input
+                  value={formData.role_en || ''}
+                  onChange={(e) => setFormData({ ...formData, role_en: e.target.value })}
+                />
+              </div>
+              <div>
+                <Label>Role (Amharic)</Label>
+                <Input
+                  value={formData.role_am || ''}
+                  onChange={(e) => setFormData({ ...formData, role_am: e.target.value })}
+                />
+              </div>
+            </div>
+            <div>
+              <Label>Content (English)</Label>
+              <Textarea
+                value={formData.content_en || ''}
+                onChange={(e) => setFormData({ ...formData, content_en: e.target.value })}
               />
-            </FieldGroup>
-            <FieldGroup id="t-rating" label="Rating (1–5)">
-              <Input
-                id="t-rating"
-                type="number"
-                min={1}
-                max={5}
-                value={formData.rating !== undefined ? formData.rating : 5}
-                onChange={(e) => {
-                  const val = parseInt(e.target.value, 10);
-                  setFormData({ ...formData, rating: isNaN(val) ? 5 : Math.max(1, Math.min(5, val)) });
-                }}
+            </div>
+            <div>
+              <Label>Content (Amharic)</Label>
+              <Textarea
+                value={formData.content_am || ''}
+                onChange={(e) => setFormData({ ...formData, content_am: e.target.value })}
               />
-            </FieldGroup>
-          </div>
-          <div className="grid gap-5 md:grid-cols-2">
-            <FieldGroup id="t-role-en" label="Role (English)">
-              <Input
-                id="t-role-en"
-                value={formData.role_en || ''}
-                onChange={(e) => setFormData({ ...formData, role_en: e.target.value })}
-              />
-            </FieldGroup>
-            <FieldGroup id="t-role-am" label="Role (Amharic)">
-              <Input
-                id="t-role-am"
-                value={formData.role_am || ''}
-                onChange={(e) => setFormData({ ...formData, role_am: e.target.value })}
-              />
-            </FieldGroup>
-          </div>
-          <FieldGroup id="t-content-en" label="Quote (English)">
-            <Textarea
-              id="t-content-en"
-              value={formData.content_en || ''}
-              onChange={(e) => setFormData({ ...formData, content_en: e.target.value })}
-            />
-          </FieldGroup>
-          <FieldGroup id="t-content-am" label="Quote (Amharic)">
-            <Textarea
-              id="t-content-am"
-              value={formData.content_am || ''}
-              onChange={(e) => setFormData({ ...formData, content_am: e.target.value })}
-            />
-          </FieldGroup>
-          <div className="flex flex-wrap gap-3 pt-2">
-            <Button onClick={handleSave}>
-              <Save strokeWidth={1.5} /> Save
-            </Button>
-            <Button variant="outline" onClick={() => { setEditingId(null); setFormData({}); }}>
-              Cancel
-            </Button>
-          </div>
-        </div>
+            </div>
+            <div className="flex gap-2">
+              <Button onClick={handleSave}><Save className="w-4 h-4 mr-2" /> Save</Button>
+              <Button variant="outline" onClick={() => { setEditingId(null); setFormData({}); }}>Cancel</Button>
+            </div>
+          </CardContent>
+        </Card>
       )}
 
-      {!testimonials?.length ? (
-        <EmptyState
-          title="No testimonials yet"
-          description="Add a verified client quote to display on the homepage and testimonials page."
-          actionLabel="Add testimonial"
-          onAction={startNew}
-        />
-      ) : (
-        <div className="overflow-x-auto border-y border-[var(--hairline)]">
-          <table className="w-full border-collapse text-left text-[15px]">
-            <thead>
-              <tr className="border-b border-[var(--hairline)] text-[13px] font-medium text-[var(--ink-2)]">
-                <th className="py-3.5 pr-4">Client</th>
-                <th className="py-3.5 px-4">Excerpt</th>
-                <th className="py-3.5 px-4">Rating</th>
-                <th className="py-3.5 pl-4 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[var(--hairline)]">
-              {testimonials.map((item) => (
-                <tr key={item.id} className="transition-colors hover:bg-[var(--paper-2)]">
-                  <td className="py-4 pr-4 align-top">
-                    <div className="font-medium text-[var(--ink)]">{item.name}</div>
-                    <div className="text-sm text-[var(--ink-2)]">{item.role_en}</div>
-                  </td>
-                  <td className="py-4 px-4 align-top text-sm text-[var(--ink-2)] max-w-md">
-                    {item.content_en.slice(0, 120)}{item.content_en.length > 120 ? '…' : ''}
-                  </td>
-                  <td className="py-4 px-4 align-top">
-                    <span className="inline-flex items-center gap-1 rounded-[2px] bg-[var(--success-soft)] px-2.5 py-1 text-xs font-medium tabular-nums text-[var(--success)]">
-                      <Star className="size-3 fill-current" /> {item.rating || 5}/5
-                    </span>
-                  </td>
-                  <td className="py-4 pl-4 text-right align-top">
-                    <div className="inline-flex gap-2">
-                      <Button variant="outline" size="sm" onClick={() => handleEdit(item)}>
-                        Edit
-                      </Button>
-                      <Button variant="destructive" size="icon" aria-label={`Delete ${item.name}`} onClick={() => handleDelete(item.id)}>
-                        <Trash2 strokeWidth={1.5} />
-                      </Button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+      <div className="space-y-4">
+        {testimonials?.map((t) => (
+          <Card key={t.id}>
+            <CardContent className="pt-6 flex justify-between items-start">
+              <div>
+                <p className="font-semibold">{t.name}</p>
+                <div className="flex gap-0.5 my-1">
+                  {Array.from({ length: 5 }).map((_, i) => (
+                    <Star
+                      key={i}
+                      className={`w-3 h-3 ${i < (t.rating || 5) ? 'fill-primary text-primary' : 'text-muted-foreground'}`}
+                    />
+                  ))}
+                </div>
+                <p className="text-sm text-muted-foreground">{t.role_en}</p>
+                <p className="mt-2 text-sm">{t.content_en.slice(0, 100)}...</p>
+              </div>
+              <div className="flex gap-2">
+                <Button variant="outline" size="sm" onClick={() => handleEdit(t)}>Edit</Button>
+                <Button variant="destructive" size="sm" onClick={() => handleDelete(t.id)}>
+                  <Trash2 className="w-4 h-4" />
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
     </div>
   );
 };
@@ -433,84 +314,81 @@ const ContactInfoTab: React.FC = () => {
     }
   };
 
-  if (isLoading) return <DashboardSkeleton rows={4} />;
+  if (isLoading) return <div className="text-center py-8">Loading...</div>;
 
   return (
-    <div className="space-y-8">
-      <div className="border-b border-[var(--hairline)] pb-5">
-        <h2 className="display-md">Contact information</h2>
-        <p className="mt-1 text-sm text-[var(--ink-2)]">Address, phone, email, and hours shown across Footer and Contact pages.</p>
-      </div>
-      <div className="space-y-6">
-        <div className="grid gap-5 md:grid-cols-2">
-          <FieldGroup id="c-loc-en" label="Location (English)">
-            <Input
-              id="c-loc-en"
-              value={formData.location_en || ''}
-              onChange={(e) => setFormData({ ...formData, location_en: e.target.value })}
-            />
-          </FieldGroup>
-          <FieldGroup id="c-loc-am" label="Location (Amharic)">
-            <Input
-              id="c-loc-am"
-              value={formData.location_am || ''}
-              onChange={(e) => setFormData({ ...formData, location_am: e.target.value })}
-            />
-          </FieldGroup>
-        </div>
-        <div className="grid gap-5 md:grid-cols-2">
-          <FieldGroup id="c-addr-en" label="Address (English)">
-            <Input
-              id="c-addr-en"
-              value={formData.address_en || ''}
-              onChange={(e) => setFormData({ ...formData, address_en: e.target.value })}
-            />
-          </FieldGroup>
-          <FieldGroup id="c-addr-am" label="Address (Amharic)">
-            <Input
-              id="c-addr-am"
-              value={formData.address_am || ''}
-              onChange={(e) => setFormData({ ...formData, address_am: e.target.value })}
-            />
-          </FieldGroup>
-        </div>
-        <div className="grid gap-5 md:grid-cols-2">
-          <FieldGroup id="c-email" label="Email">
-            <Input
-              id="c-email"
-              type="email"
-              value={formData.email || ''}
-              onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-            />
-          </FieldGroup>
-          <FieldGroup id="c-phone" label="Phone">
-            <Input
-              id="c-phone"
-              value={formData.phone || ''}
-              onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-            />
-          </FieldGroup>
-        </div>
-        <div className="grid gap-5 md:grid-cols-2">
-          <FieldGroup id="c-hours-en" label="Working hours (English)">
-            <Input
-              id="c-hours-en"
-              value={formData.hours_en || ''}
-              onChange={(e) => setFormData({ ...formData, hours_en: e.target.value })}
-            />
-          </FieldGroup>
-          <FieldGroup id="c-hours-am" label="Working hours (Amharic)">
-            <Input
-              id="c-hours-am"
-              value={formData.hours_am || ''}
-              onChange={(e) => setFormData({ ...formData, hours_am: e.target.value })}
-            />
-          </FieldGroup>
-        </div>
-        <Button onClick={handleSave}>
-          <Save strokeWidth={1.5} /> Save changes
-        </Button>
-      </div>
+    <div className="space-y-6">
+      <h2 className="text-xl font-semibold">Contact Information</h2>
+      <Card>
+        <CardContent className="pt-6 space-y-4">
+          <div className="grid md:grid-cols-2 gap-4">
+            <div>
+              <Label>Location (English)</Label>
+              <Input
+                value={formData.location_en || ''}
+                onChange={(e) => setFormData({ ...formData, location_en: e.target.value })}
+              />
+            </div>
+            <div>
+              <Label>Location (Amharic)</Label>
+              <Input
+                value={formData.location_am || ''}
+                onChange={(e) => setFormData({ ...formData, location_am: e.target.value })}
+              />
+            </div>
+          </div>
+          <div className="grid md:grid-cols-2 gap-4">
+            <div>
+              <Label>Address (English)</Label>
+              <Input
+                value={formData.address_en || ''}
+                onChange={(e) => setFormData({ ...formData, address_en: e.target.value })}
+              />
+            </div>
+            <div>
+              <Label>Address (Amharic)</Label>
+              <Input
+                value={formData.address_am || ''}
+                onChange={(e) => setFormData({ ...formData, address_am: e.target.value })}
+              />
+            </div>
+          </div>
+          <div className="grid md:grid-cols-2 gap-4">
+            <div>
+              <Label>Email</Label>
+              <Input
+                type="email"
+                value={formData.email || ''}
+                onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+              />
+            </div>
+            <div>
+              <Label>Phone</Label>
+              <Input
+                value={formData.phone || ''}
+                onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+              />
+            </div>
+          </div>
+          <div className="grid md:grid-cols-2 gap-4">
+            <div>
+              <Label>Working Hours (English)</Label>
+              <Input
+                value={formData.hours_en || ''}
+                onChange={(e) => setFormData({ ...formData, hours_en: e.target.value })}
+              />
+            </div>
+            <div>
+              <Label>Working Hours (Amharic)</Label>
+              <Input
+                value={formData.hours_am || ''}
+                onChange={(e) => setFormData({ ...formData, hours_am: e.target.value })}
+              />
+            </div>
+          </div>
+          <Button onClick={handleSave}><Save className="w-4 h-4 mr-2" /> Save Changes</Button>
+        </CardContent>
+      </Card>
     </div>
   );
 };
@@ -522,11 +400,6 @@ const PricingTab: React.FC = () => {
   const deleteMutation = useDeletePricingPlan();
   const [editingId, setEditingId] = useState<string | null>(null);
   const [formData, setFormData] = useState<Partial<PricingPlan>>({});
-
-  const startNew = () => {
-    setEditingId('new');
-    setFormData({ features_en: [], features_am: [], currency: 'ETB' });
-  };
 
   const handleEdit = (plan: PricingPlan) => {
     setEditingId(plan.id);
@@ -572,168 +445,124 @@ const PricingTab: React.FC = () => {
     }
   };
 
-  if (isLoading) return <DashboardSkeleton rows={3} />;
+  if (isLoading) return <div className="text-center py-8">Loading...</div>;
 
   return (
-    <div className="space-y-8">
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--hairline)] pb-5">
-        <div>
-          <h2 className="display-md">Pricing plans</h2>
-          <p className="mt-1 text-sm text-[var(--ink-2)]">Monthly packages displayed across Home and Pricing.</p>
-        </div>
-        <Button onClick={startNew}>
-          <Plus strokeWidth={1.5} /> Add plan
+    <div className="space-y-6">
+      <div className="flex justify-between items-center">
+        <h2 className="text-xl font-semibold">Pricing Plans</h2>
+        <Button onClick={() => { setEditingId('new'); setFormData({ features_en: [], features_am: [] }); }}>
+          <Plus className="w-4 h-4 mr-2" /> Add New
         </Button>
       </div>
 
       {editingId && (
-        <div className="space-y-5 border border-[var(--hairline-strong)] bg-[var(--paper-2)]/50 p-6 rounded-[2px]">
-          <div className="grid gap-5 md:grid-cols-2">
-            <FieldGroup id="p-name-en" label="Name (English)">
-              <Input
-                id="p-name-en"
-                value={formData.name_en || ''}
-                onChange={(e) => setFormData({ ...formData, name_en: e.target.value })}
-              />
-            </FieldGroup>
-            <FieldGroup id="p-name-am" label="Name (Amharic)">
-              <Input
-                id="p-name-am"
-                value={formData.name_am || ''}
-                onChange={(e) => setFormData({ ...formData, name_am: e.target.value })}
-              />
-            </FieldGroup>
-          </div>
-          <div className="grid gap-5 md:grid-cols-2">
-            <FieldGroup id="p-desc-en" label="Description (English)">
+        <Card>
+          <CardContent className="pt-6 space-y-4">
+            <div className="grid md:grid-cols-2 gap-4">
+              <div>
+                <Label>Name (English)</Label>
+                <Input
+                  value={formData.name_en || ''}
+                  onChange={(e) => setFormData({ ...formData, name_en: e.target.value })}
+                />
+              </div>
+              <div>
+                <Label>Name (Amharic)</Label>
+                <Input
+                  value={formData.name_am || ''}
+                  onChange={(e) => setFormData({ ...formData, name_am: e.target.value })}
+                />
+              </div>
+            </div>
+            <div className="grid md:grid-cols-2 gap-4">
+              <div>
+                <Label>Description (English)</Label>
+                <Textarea
+                  value={formData.description_en || ''}
+                  onChange={(e) => setFormData({ ...formData, description_en: e.target.value })}
+                />
+              </div>
+              <div>
+                <Label>Description (Amharic)</Label>
+                <Textarea
+                  value={formData.description_am || ''}
+                  onChange={(e) => setFormData({ ...formData, description_am: e.target.value })}
+                />
+              </div>
+            </div>
+            <div className="grid md:grid-cols-3 gap-4">
+              <div>
+                <Label>Price</Label>
+                <Input
+                  value={formData.price || ''}
+                  onChange={(e) => setFormData({ ...formData, price: e.target.value })}
+                />
+              </div>
+              <div>
+                <Label>Currency</Label>
+                <Input
+                  value={formData.currency || 'ETB'}
+                  onChange={(e) => setFormData({ ...formData, currency: e.target.value })}
+                />
+              </div>
+              <div>
+                <Label>Sort Order</Label>
+                <Input
+                  type="number"
+                  value={formData.sort_order || 0}
+                  onChange={(e) => setFormData({ ...formData, sort_order: parseInt(e.target.value) })}
+                />
+              </div>
+            </div>
+            <div>
+              <Label>Features (English) - one per line</Label>
               <Textarea
-                id="p-desc-en"
-                value={formData.description_en || ''}
-                onChange={(e) => setFormData({ ...formData, description_en: e.target.value })}
+                value={(formData.features_en || []).join('\n')}
+                onChange={(e) => setFormData({ ...formData, features_en: e.target.value.split('\n').filter(Boolean) })}
               />
-            </FieldGroup>
-            <FieldGroup id="p-desc-am" label="Description (Amharic)">
+            </div>
+            <div>
+              <Label>Features (Amharic) - one per line</Label>
               <Textarea
-                id="p-desc-am"
-                value={formData.description_am || ''}
-                onChange={(e) => setFormData({ ...formData, description_am: e.target.value })}
+                value={(formData.features_am || []).join('\n')}
+                onChange={(e) => setFormData({ ...formData, features_am: e.target.value.split('\n').filter(Boolean) })}
               />
-            </FieldGroup>
-          </div>
-          <div className="grid gap-5 md:grid-cols-3">
-            <FieldGroup id="p-price" label="Price">
-              <Input
-                id="p-price"
-                value={formData.price || ''}
-                onChange={(e) => setFormData({ ...formData, price: e.target.value })}
+            </div>
+            <div className="flex items-center gap-2">
+              <Switch
+                checked={formData.highlighted || false}
+                onCheckedChange={(checked) => setFormData({ ...formData, highlighted: checked })}
               />
-            </FieldGroup>
-            <FieldGroup id="p-currency" label="Currency">
-              <Input
-                id="p-currency"
-                value={formData.currency || 'ETB'}
-                onChange={(e) => setFormData({ ...formData, currency: e.target.value })}
-              />
-            </FieldGroup>
-            <FieldGroup id="p-sort" label="Sort order">
-              <Input
-                id="p-sort"
-                type="number"
-                value={formData.sort_order || 0}
-                onChange={(e) => setFormData({ ...formData, sort_order: parseInt(e.target.value, 10) })}
-              />
-            </FieldGroup>
-          </div>
-          <FieldGroup id="p-feat-en" label="Features (English, one per line)">
-            <Textarea
-              id="p-feat-en"
-              value={(formData.features_en || []).join('\n')}
-              onChange={(e) => setFormData({ ...formData, features_en: e.target.value.split('\n').filter(Boolean) })}
-            />
-          </FieldGroup>
-          <FieldGroup id="p-feat-am" label="Features (Amharic, one per line)">
-            <Textarea
-              id="p-feat-am"
-              value={(formData.features_am || []).join('\n')}
-              onChange={(e) => setFormData({ ...formData, features_am: e.target.value.split('\n').filter(Boolean) })}
-            />
-          </FieldGroup>
-          <div className="flex min-h-11 items-center gap-3">
-            <Switch
-              id="p-highlighted"
-              checked={formData.highlighted || false}
-              onCheckedChange={(checked) => setFormData({ ...formData, highlighted: checked })}
-            />
-            <Label htmlFor="p-highlighted" className="cursor-pointer text-[15px]">
-              Highlighted (Most Popular)
-            </Label>
-          </div>
-          <div className="flex flex-wrap gap-3 pt-2">
-            <Button onClick={handleSave}>
-              <Save strokeWidth={1.5} /> Save
-            </Button>
-            <Button variant="outline" onClick={() => { setEditingId(null); setFormData({}); }}>
-              Cancel
-            </Button>
-          </div>
-        </div>
+              <Label>Highlighted (Most Popular)</Label>
+            </div>
+            <div className="flex gap-2">
+              <Button onClick={handleSave}><Save className="w-4 h-4 mr-2" /> Save</Button>
+              <Button variant="outline" onClick={() => { setEditingId(null); setFormData({}); }}>Cancel</Button>
+            </div>
+          </CardContent>
+        </Card>
       )}
 
-      {!plans?.length ? (
-        <EmptyState
-          title="No pricing plans"
-          description="Create a monthly tier or custom enterprise option."
-          actionLabel="Add plan"
-          onAction={startNew}
-        />
-      ) : (
-        <div className="overflow-x-auto border-y border-[var(--hairline)]">
-          <table className="w-full border-collapse text-left text-[15px]">
-            <thead>
-              <tr className="border-b border-[var(--hairline)] text-[13px] font-medium text-[var(--ink-2)]">
-                <th className="py-3.5 pr-4">Plan</th>
-                <th className="py-3.5 px-4">Price</th>
-                <th className="py-3.5 px-4">Status</th>
-                <th className="py-3.5 pl-4 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[var(--hairline)]">
-              {plans.map((plan) => (
-                <tr key={plan.id} className="transition-colors hover:bg-[var(--paper-2)]">
-                  <td className="py-4 pr-4">
-                    <div className="font-medium text-[var(--ink)]">{plan.name_en}</div>
-                    <div className="text-xs text-[var(--ink-2)]">{plan.features_en?.length || 0} features</div>
-                  </td>
-                  <td className="py-4 px-4 tabular-nums text-[var(--ink)]">
-                    {plan.price} {plan.currency} {plan.period_en}
-                  </td>
-                  <td className="py-4 px-4">
-                    {plan.highlighted ? (
-                      <span className="inline-flex rounded-[2px] bg-[var(--success-soft)] px-2.5 py-1 text-xs font-medium text-[var(--success)]">
-                        Highlighted
-                      </span>
-                    ) : (
-                      <span className="inline-flex rounded-[2px] bg-[var(--paper-2)] px-2.5 py-1 text-xs font-medium text-[var(--ink-2)]">
-                        Standard
-                      </span>
-                    )}
-                  </td>
-                  <td className="py-4 pl-4 text-right">
-                    <div className="inline-flex gap-2">
-                      <Button variant="outline" size="sm" onClick={() => handleEdit(plan)}>
-                        Edit
-                      </Button>
-                      <Button variant="destructive" size="icon" aria-label={`Delete ${plan.name_en}`} onClick={() => handleDelete(plan.id)}>
-                        <Trash2 strokeWidth={1.5} />
-                      </Button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+      <div className="space-y-4">
+        {plans?.map((plan) => (
+          <Card key={plan.id} className={plan.highlighted ? 'border-primary' : ''}>
+            <CardContent className="pt-6 flex justify-between items-start">
+              <div>
+                <p className="font-semibold">{plan.name_en}</p>
+                <p className="text-lg text-primary">{plan.price} {plan.currency}{plan.period_en}</p>
+                <p className="text-sm text-muted-foreground">{plan.features_en?.length || 0} features</p>
+              </div>
+              <div className="flex gap-2">
+                <Button variant="outline" size="sm" onClick={() => handleEdit(plan)}>Edit</Button>
+                <Button variant="destructive" size="sm" onClick={() => handleDelete(plan.id)}>
+                  <Trash2 className="w-4 h-4" />
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
     </div>
   );
 };
@@ -756,124 +585,120 @@ const HomeTab: React.FC = () => {
     }
   };
 
-  if (isLoading) return <DashboardSkeleton rows={4} />;
+  if (isLoading) return <div className="text-center py-8">Loading...</div>;
 
   return (
-    <div className="space-y-8">
-      <div className="border-b border-[var(--hairline)] pb-5">
-        <h2 className="display-md">Home page content</h2>
-        <p className="mt-1 text-sm text-[var(--ink-2)]">Hero headline, subtitle, and primary calls to action.</p>
-      </div>
-
-      <div className="space-y-6">
-        <div className="grid gap-5 md:grid-cols-2">
-          <FieldGroup id="h-badge-en" label="Eyebrow text (English)">
-            <Input
-              id="h-badge-en"
-              value={formData.badge_en || ''}
-              onChange={(e) => setFormData({ ...formData, badge_en: e.target.value })}
-            />
-          </FieldGroup>
-          <FieldGroup id="h-badge-am" label="Eyebrow text (Amharic)">
-            <Input
-              id="h-badge-am"
-              value={formData.badge_am || ''}
-              onChange={(e) => setFormData({ ...formData, badge_am: e.target.value })}
-            />
-          </FieldGroup>
-        </div>
-
-        <div className="grid gap-5 md:grid-cols-2">
-          <FieldGroup id="h-title-en" label="Title (English)">
-            <Input
-              id="h-title-en"
-              value={formData.title_en || ''}
-              onChange={(e) => setFormData({ ...formData, title_en: e.target.value })}
-            />
-          </FieldGroup>
-          <FieldGroup id="h-title-am" label="Title (Amharic)">
-            <Input
-              id="h-title-am"
-              value={formData.title_am || ''}
-              onChange={(e) => setFormData({ ...formData, title_am: e.target.value })}
-            />
-          </FieldGroup>
-        </div>
-
-        <div className="grid gap-5 md:grid-cols-2">
-          <FieldGroup id="h-high-en" label="Title continuation (English)">
-            <Input
-              id="h-high-en"
-              value={formData.highlight_en || ''}
-              onChange={(e) => setFormData({ ...formData, highlight_en: e.target.value })}
-            />
-          </FieldGroup>
-          <FieldGroup id="h-high-am" label="Title continuation (Amharic)">
-            <Input
-              id="h-high-am"
-              value={formData.highlight_am || ''}
-              onChange={(e) => setFormData({ ...formData, highlight_am: e.target.value })}
-            />
-          </FieldGroup>
-        </div>
-
-        <div className="grid gap-5 md:grid-cols-2">
-          <FieldGroup id="h-sub-en" label="Subtitle (English)">
-            <Textarea
-              id="h-sub-en"
-              value={formData.subtitle_en || ''}
-              onChange={(e) => setFormData({ ...formData, subtitle_en: e.target.value })}
-            />
-          </FieldGroup>
-          <FieldGroup id="h-sub-am" label="Subtitle (Amharic)">
-            <Textarea
-              id="h-sub-am"
-              value={formData.subtitle_am || ''}
-              onChange={(e) => setFormData({ ...formData, subtitle_am: e.target.value })}
-            />
-          </FieldGroup>
-        </div>
-
-        <div className="border-t border-[var(--hairline)] pt-6 space-y-5">
-          <h3 className="text-[13px] font-medium text-[var(--ink-2)]">CTA Buttons</h3>
-          <div className="grid gap-5 md:grid-cols-2">
-            <FieldGroup id="h-cta1-en" label="Primary CTA (English)">
+    <div className="space-y-6">
+      <h2 className="text-xl font-semibold">Home Page Content</h2>
+      <Card>
+        <CardContent className="pt-6 space-y-4">
+          <div className="grid md:grid-cols-2 gap-4">
+            <div>
+              <Label>Badge Text (English)</Label>
               <Input
-                id="h-cta1-en"
-                value={formData.cta_primary_en || ''}
-                onChange={(e) => setFormData({ ...formData, cta_primary_en: e.target.value })}
+                value={formData.badge_en || ''}
+                onChange={(e) => setFormData({ ...formData, badge_en: e.target.value })}
               />
-            </FieldGroup>
-            <FieldGroup id="h-cta1-am" label="Primary CTA (Amharic)">
+            </div>
+            <div>
+              <Label>Badge Text (Amharic)</Label>
               <Input
-                id="h-cta1-am"
-                value={formData.cta_primary_am || ''}
-                onChange={(e) => setFormData({ ...formData, cta_primary_am: e.target.value })}
+                value={formData.badge_am || ''}
+                onChange={(e) => setFormData({ ...formData, badge_am: e.target.value })}
               />
-            </FieldGroup>
+            </div>
           </div>
-          <div className="grid gap-5 md:grid-cols-2">
-            <FieldGroup id="h-cta2-en" label="Secondary CTA (English)">
-              <Input
-                id="h-cta2-en"
-                value={formData.cta_secondary_en || ''}
-                onChange={(e) => setFormData({ ...formData, cta_secondary_en: e.target.value })}
-              />
-            </FieldGroup>
-            <FieldGroup id="h-cta2-am" label="Secondary CTA (Amharic)">
-              <Input
-                id="h-cta2-am"
-                value={formData.cta_secondary_am || ''}
-                onChange={(e) => setFormData({ ...formData, cta_secondary_am: e.target.value })}
-              />
-            </FieldGroup>
-          </div>
-        </div>
 
-        <Button onClick={handleSave}>
-          <Save strokeWidth={1.5} /> Save changes
-        </Button>
-      </div>
+          <div className="grid md:grid-cols-2 gap-4">
+            <div>
+              <Label>Title (English)</Label>
+              <Input
+                value={formData.title_en || ''}
+                onChange={(e) => setFormData({ ...formData, title_en: e.target.value })}
+              />
+            </div>
+            <div>
+              <Label>Title (Amharic)</Label>
+              <Input
+                value={formData.title_am || ''}
+                onChange={(e) => setFormData({ ...formData, title_am: e.target.value })}
+              />
+            </div>
+          </div>
+
+          <div className="grid md:grid-cols-2 gap-4">
+            <div>
+              <Label>Highlight Text (English)</Label>
+              <Input
+                value={formData.highlight_en || ''}
+                onChange={(e) => setFormData({ ...formData, highlight_en: e.target.value })}
+              />
+            </div>
+            <div>
+              <Label>Highlight Text (Amharic)</Label>
+              <Input
+                value={formData.highlight_am || ''}
+                onChange={(e) => setFormData({ ...formData, highlight_am: e.target.value })}
+              />
+            </div>
+          </div>
+
+          <div className="grid md:grid-cols-2 gap-4">
+            <div>
+              <Label>Subtitle (English)</Label>
+              <Textarea
+                value={formData.subtitle_en || ''}
+                onChange={(e) => setFormData({ ...formData, subtitle_en: e.target.value })}
+              />
+            </div>
+            <div>
+              <Label>Subtitle (Amharic)</Label>
+              <Textarea
+                value={formData.subtitle_am || ''}
+                onChange={(e) => setFormData({ ...formData, subtitle_am: e.target.value })}
+              />
+            </div>
+          </div>
+
+          <div className="space-y-4">
+            <h3 className="text-sm font-medium">CTA Buttons</h3>
+            <div className="grid md:grid-cols-2 gap-4">
+              <div>
+                <Label>Primary CTA (English)</Label>
+                <Input
+                  value={formData.cta_primary_en || ''}
+                  onChange={(e) => setFormData({ ...formData, cta_primary_en: e.target.value })}
+                />
+              </div>
+              <div>
+                <Label>Primary CTA (Amharic)</Label>
+                <Input
+                  value={formData.cta_primary_am || ''}
+                  onChange={(e) => setFormData({ ...formData, cta_primary_am: e.target.value })}
+                />
+              </div>
+            </div>
+            <div className="grid md:grid-cols-2 gap-4">
+              <div>
+                <Label>Secondary CTA (English)</Label>
+                <Input
+                  value={formData.cta_secondary_en || ''}
+                  onChange={(e) => setFormData({ ...formData, cta_secondary_en: e.target.value })}
+                />
+              </div>
+              <div>
+                <Label>Secondary CTA (Amharic)</Label>
+                <Input
+                  value={formData.cta_secondary_am || ''}
+                  onChange={(e) => setFormData({ ...formData, cta_secondary_am: e.target.value })}
+                />
+              </div>
+            </div>
+          </div>
+
+          <Button onClick={handleSave}><Save className="w-4 h-4 mr-2" /> Save Changes</Button>
+        </CardContent>
+      </Card>
     </div>
   );
 };
@@ -893,11 +718,6 @@ const ServicesTab: React.FC = () => {
   React.useEffect(() => {
     if (content) setContentForm(content);
   }, [content]);
-
-  const startNewService = () => {
-    setEditingServiceId('new');
-    setServiceForm({ id: Math.random().toString(36).slice(2, 11), features_en: [], features_am: [] });
-  };
 
   const handleSaveContent = async () => {
     try {
@@ -945,196 +765,171 @@ const ServicesTab: React.FC = () => {
     }
   };
 
-  if (isContentLoading || isServicesLoading) return <DashboardSkeleton rows={3} />;
+  if (isContentLoading || isServicesLoading) return <div>Loading...</div>;
 
   return (
-    <div className="space-y-12">
+    <div className="space-y-8">
       <div className="space-y-6">
-        <div className="border-b border-[var(--hairline)] pb-5">
-          <h2 className="display-md">Services header</h2>
-          <p className="mt-1 text-sm text-[var(--ink-2)]">Title and introduction on the Services page.</p>
-        </div>
-
-        <div className="grid gap-5 md:grid-cols-2">
-          <FieldGroup id="s-title-en" label="Title (English)">
-            <Input
-              id="s-title-en"
-              value={contentForm.title_en || ''}
-              onChange={(e) => setContentForm({ ...contentForm, title_en: e.target.value })}
-            />
-          </FieldGroup>
-          <FieldGroup id="s-title-am" label="Title (Amharic)">
-            <Input
-              id="s-title-am"
-              value={contentForm.title_am || ''}
-              onChange={(e) => setContentForm({ ...contentForm, title_am: e.target.value })}
-            />
-          </FieldGroup>
-        </div>
-        <div className="grid gap-5 md:grid-cols-2">
-          <FieldGroup id="s-desc-en" label="Description (English)">
-            <Textarea
-              id="s-desc-en"
-              value={contentForm.description_en || ''}
-              onChange={(e) => setContentForm({ ...contentForm, description_en: e.target.value })}
-            />
-          </FieldGroup>
-          <FieldGroup id="s-desc-am" label="Description (Amharic)">
-            <Textarea
-              id="s-desc-am"
-              value={contentForm.description_am || ''}
-              onChange={(e) => setContentForm({ ...contentForm, description_am: e.target.value })}
-            />
-          </FieldGroup>
-        </div>
-        <Button onClick={handleSaveContent}>
-          <Save strokeWidth={1.5} /> Save header
-        </Button>
+        <h2 className="text-xl font-semibold">Page Header</h2>
+        <Card>
+          <CardContent className="pt-6 space-y-4">
+            <div className="grid md:grid-cols-2 gap-4">
+              <div>
+                <Label>Title (English)</Label>
+                <Input
+                  value={contentForm.title_en || ''}
+                  onChange={(e) => setContentForm({ ...contentForm, title_en: e.target.value })}
+                />
+              </div>
+              <div>
+                <Label>Title (Amharic)</Label>
+                <Input
+                  value={contentForm.title_am || ''}
+                  onChange={(e) => setContentForm({ ...contentForm, title_am: e.target.value })}
+                />
+              </div>
+            </div>
+            <div className="grid md:grid-cols-2 gap-4">
+              <div>
+                <Label>Description (English)</Label>
+                <Textarea
+                  value={contentForm.description_en || ''}
+                  onChange={(e) => setContentForm({ ...contentForm, description_en: e.target.value })}
+                />
+              </div>
+              <div>
+                <Label>Description (Amharic)</Label>
+                <Textarea
+                  value={contentForm.description_am || ''}
+                  onChange={(e) => setContentForm({ ...contentForm, description_am: e.target.value })}
+                />
+              </div>
+            </div>
+            <Button onClick={handleSaveContent}><Save className="w-4 h-4 mr-2" /> Save Header</Button>
+          </CardContent>
+        </Card>
       </div>
 
-      <div className="space-y-6 border-t border-[var(--hairline)] pt-10">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <h3 className="display-md">Services list</h3>
-          <Button onClick={startNewService}>
-            <Plus strokeWidth={1.5} /> Add service
+      <div className="space-y-6">
+        <div className="flex justify-between items-center">
+          <h2 className="text-xl font-semibold">Services List</h2>
+          <Button onClick={() => { setEditingServiceId('new'); setServiceForm({ id: Math.random().toString(36).substr(2, 9), features_en: [], features_am: [] }); }}>
+            <Plus className="w-4 h-4 mr-2" /> Add Service
           </Button>
         </div>
 
         {editingServiceId && (
-          <div className="space-y-5 border border-[var(--hairline-strong)] bg-[var(--paper-2)]/50 p-6 rounded-[2px]">
-            <div className="grid gap-5 md:grid-cols-2">
-              <FieldGroup id="si-id" label="ID (Slug)">
-                <Input
-                  id="si-id"
-                  value={serviceForm.id || ''}
-                  onChange={(e) => setServiceForm({ ...serviceForm, id: e.target.value })}
-                  disabled={editingServiceId !== 'new'}
-                />
-              </FieldGroup>
-              <FieldGroup id="si-icon" label="Icon name">
-                <Input
-                  id="si-icon"
-                  value={serviceForm.icon || ''}
-                  onChange={(e) => setServiceForm({ ...serviceForm, icon: e.target.value })}
-                />
-              </FieldGroup>
-            </div>
-            <div className="grid gap-5 md:grid-cols-2">
-              <FieldGroup id="si-t-en" label="Title (English)">
-                <Input
-                  id="si-t-en"
-                  value={serviceForm.title_en || ''}
-                  onChange={(e) => setServiceForm({ ...serviceForm, title_en: e.target.value })}
-                />
-              </FieldGroup>
-              <FieldGroup id="si-t-am" label="Title (Amharic)">
-                <Input
-                  id="si-t-am"
-                  value={serviceForm.title_am || ''}
-                  onChange={(e) => setServiceForm({ ...serviceForm, title_am: e.target.value })}
-                />
-              </FieldGroup>
-            </div>
-            <div className="grid gap-5 md:grid-cols-2">
-              <FieldGroup id="si-sd-en" label="Short description (English)">
-                <Input
-                  id="si-sd-en"
-                  value={serviceForm.short_desc_en || ''}
-                  onChange={(e) => setServiceForm({ ...serviceForm, short_desc_en: e.target.value })}
-                />
-              </FieldGroup>
-              <FieldGroup id="si-sd-am" label="Short description (Amharic)">
-                <Input
-                  id="si-sd-am"
-                  value={serviceForm.short_desc_am || ''}
-                  onChange={(e) => setServiceForm({ ...serviceForm, short_desc_am: e.target.value })}
-                />
-              </FieldGroup>
-            </div>
-            <div className="grid gap-5 md:grid-cols-2">
-              <FieldGroup id="si-fd-en" label="Full description (English)">
-                <Textarea
-                  id="si-fd-en"
-                  value={serviceForm.full_desc_en || ''}
-                  onChange={(e) => setServiceForm({ ...serviceForm, full_desc_en: e.target.value })}
-                />
-              </FieldGroup>
-              <FieldGroup id="si-fd-am" label="Full description (Amharic)">
-                <Textarea
-                  id="si-fd-am"
-                  value={serviceForm.full_desc_am || ''}
-                  onChange={(e) => setServiceForm({ ...serviceForm, full_desc_am: e.target.value })}
-                />
-              </FieldGroup>
-            </div>
-            <div className="grid gap-5 md:grid-cols-2">
-              <FieldGroup id="si-f-en" label="Features (English, one per line)">
-                <Textarea
-                  id="si-f-en"
-                  value={(serviceForm.features_en || []).join('\n')}
-                  onChange={(e) => setServiceForm({ ...serviceForm, features_en: e.target.value.split('\n').filter(Boolean) })}
-                />
-              </FieldGroup>
-              <FieldGroup id="si-f-am" label="Features (Amharic, one per line)">
-                <Textarea
-                  id="si-f-am"
-                  value={(serviceForm.features_am || []).join('\n')}
-                  onChange={(e) => setServiceForm({ ...serviceForm, features_am: e.target.value.split('\n').filter(Boolean) })}
-                />
-              </FieldGroup>
-            </div>
-            <div className="flex flex-wrap gap-3 pt-2">
-              <Button onClick={handleSaveService}>
-                <Save strokeWidth={1.5} /> Save service
-              </Button>
-              <Button variant="outline" onClick={() => { setEditingServiceId(null); setServiceForm({}); }}>
-                Cancel
-              </Button>
-            </div>
-          </div>
+          <Card>
+            <CardContent className="pt-6 space-y-4">
+              <div className="grid md:grid-cols-2 gap-4">
+                <div>
+                  <Label>ID (Slug)</Label>
+                  <Input
+                    value={serviceForm.id || ''}
+                    onChange={(e) => setServiceForm({ ...serviceForm, id: e.target.value })}
+                    disabled={editingServiceId !== 'new'}
+                  />
+                </div>
+                <div>
+                  <Label>Icon Name (Lucide)</Label>
+                  <Input
+                    value={serviceForm.icon || ''}
+                    onChange={(e) => setServiceForm({ ...serviceForm, icon: e.target.value })}
+                  />
+                </div>
+              </div>
+              <div className="grid md:grid-cols-2 gap-4">
+                <div>
+                  <Label>Title (English)</Label>
+                  <Input
+                    value={serviceForm.title_en || ''}
+                    onChange={(e) => setServiceForm({ ...serviceForm, title_en: e.target.value })}
+                  />
+                </div>
+                <div>
+                  <Label>Title (Amharic)</Label>
+                  <Input
+                    value={serviceForm.title_am || ''}
+                    onChange={(e) => setServiceForm({ ...serviceForm, title_am: e.target.value })}
+                  />
+                </div>
+              </div>
+              <div className="grid md:grid-cols-2 gap-4">
+                <div>
+                  <Label>Short Description (English)</Label>
+                  <Input
+                    value={serviceForm.short_desc_en || ''}
+                    onChange={(e) => setServiceForm({ ...serviceForm, short_desc_en: e.target.value })}
+                  />
+                </div>
+                <div>
+                  <Label>Short Description (Amharic)</Label>
+                  <Input
+                    value={serviceForm.short_desc_am || ''}
+                    onChange={(e) => setServiceForm({ ...serviceForm, short_desc_am: e.target.value })}
+                  />
+                </div>
+              </div>
+              <div className="grid md:grid-cols-2 gap-4">
+                <div>
+                  <Label>Full Description (English)</Label>
+                  <Textarea
+                    value={serviceForm.full_desc_en || ''}
+                    onChange={(e) => setServiceForm({ ...serviceForm, full_desc_en: e.target.value })}
+                  />
+                </div>
+                <div>
+                  <Label>Full Description (Amharic)</Label>
+                  <Textarea
+                    value={serviceForm.full_desc_am || ''}
+                    onChange={(e) => setServiceForm({ ...serviceForm, full_desc_am: e.target.value })}
+                  />
+                </div>
+              </div>
+
+              <div className="grid md:grid-cols-2 gap-4">
+                <div>
+                  <Label>Features (English) - one per line</Label>
+                  <Textarea
+                    value={(serviceForm.features_en || []).join('\n')}
+                    onChange={(e) => setServiceForm({ ...serviceForm, features_en: e.target.value.split('\n').filter(Boolean) })}
+                  />
+                </div>
+                <div>
+                  <Label>Features (Amharic) - one per line</Label>
+                  <Textarea
+                    value={(serviceForm.features_am || []).join('\n')}
+                    onChange={(e) => setServiceForm({ ...serviceForm, features_am: e.target.value.split('\n').filter(Boolean) })}
+                  />
+                </div>
+              </div>
+
+              <div className="flex gap-2">
+                <Button onClick={handleSaveService}><Save className="w-4 h-4 mr-2" /> Save Service</Button>
+                <Button variant="outline" onClick={() => { setEditingServiceId(null); setServiceForm({}); }}>Cancel</Button>
+              </div>
+            </CardContent>
+          </Card>
         )}
 
-        {!services?.length ? (
-          <EmptyState
-            title="No services configured"
-            description="Add a service offering to display on the Home and Services pages."
-            actionLabel="Add service"
-            onAction={startNewService}
-          />
-        ) : (
-          <div className="overflow-x-auto border-y border-[var(--hairline)]">
-            <table className="w-full border-collapse text-left text-[15px]">
-              <thead>
-                <tr className="border-b border-[var(--hairline)] text-[13px] font-medium text-[var(--ink-2)]">
-                  <th className="py-3.5 pr-4">Service</th>
-                  <th className="py-3.5 px-4">Summary</th>
-                  <th className="py-3.5 pl-4 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[var(--hairline)]">
-                {services.map((service) => (
-                  <tr key={service.id} className="transition-colors hover:bg-[var(--paper-2)]">
-                    <td className="py-4 pr-4">
-                      <div className="font-medium text-[var(--ink)]">{service.title_en}</div>
-                      <div className="text-sm text-[var(--ink-2)]">{service.title_am}</div>
-                    </td>
-                    <td className="py-4 px-4 text-sm text-[var(--ink-2)]">{service.short_desc_en}</td>
-                    <td className="py-4 pl-4 text-right">
-                      <div className="inline-flex gap-2">
-                        <Button variant="outline" size="sm" onClick={() => handleEditService(service)}>
-                          Edit
-                        </Button>
-                        <Button variant="destructive" size="icon" aria-label={`Delete ${service.title_en}`} onClick={() => handleDeleteService(service.id)}>
-                          <Trash2 strokeWidth={1.5} />
-                        </Button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
+        <div className="space-y-4">
+          {services?.map((service) => (
+            <Card key={service.id}>
+              <CardContent className="pt-6 flex justify-between items-start">
+                <div>
+                  <p className="font-semibold">{service.title_en} ({service.title_am})</p>
+                  <p className="text-sm text-muted-foreground">{service.short_desc_en}</p>
+                </div>
+                <div className="flex gap-2">
+                  <Button variant="outline" size="sm" onClick={() => handleEditService(service)}>Edit</Button>
+                  <Button variant="destructive" size="sm" onClick={() => handleDeleteService(service.id)}>
+                    <Trash2 className="w-4 h-4" />
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
       </div>
     </div>
   );
@@ -1155,11 +950,6 @@ const AboutTab: React.FC = () => {
   React.useEffect(() => {
     if (content) setContentForm(content);
   }, [content]);
-
-  const startNewMember = () => {
-    setEditingMemberId(0);
-    setMemberForm({ sort_order: 0 });
-  };
 
   const handleSaveContent = async () => {
     try {
@@ -1185,6 +975,7 @@ const AboutTab: React.FC = () => {
         await updateTeamMutation.mutateAsync(memberForm as TeamMember);
         toast.success('Team member updated');
       } else {
+        const { id, created_at, ...newMember } = memberForm;
         await createTeamMutation.mutateAsync({
           name: memberForm.name!,
           role_en: memberForm.role_en || '',
@@ -1211,408 +1002,271 @@ const AboutTab: React.FC = () => {
     }
   };
 
-  if (isContentLoading || isTeamLoading) return <DashboardSkeleton rows={3} />;
+  if (isContentLoading || isTeamLoading) return <div>Loading...</div>;
 
   return (
-    <div className="space-y-12">
+    <div className="space-y-8">
       <div className="space-y-6">
-        <div className="border-b border-[var(--hairline)] pb-5">
-          <h2 className="display-md">About content</h2>
-          <p className="mt-1 text-sm text-[var(--ink-2)]">Heading, Mission, and Vision copy.</p>
-        </div>
+        <h2 className="text-xl font-semibold">Page Content</h2>
+        <Card>
+          <CardContent className="pt-6 space-y-4">
+            <div className="grid md:grid-cols-2 gap-4">
+              <div>
+                <Label>Title (English)</Label>
+                <Input
+                  value={contentForm.title_en || ''}
+                  onChange={(e) => setContentForm({ ...contentForm, title_en: e.target.value })}
+                />
+              </div>
+              <div>
+                <Label>Title (Amharic)</Label>
+                <Input
+                  value={contentForm.title_am || ''}
+                  onChange={(e) => setContentForm({ ...contentForm, title_am: e.target.value })}
+                />
+              </div>
+            </div>
+            <div className="grid md:grid-cols-2 gap-4">
+              <div>
+                <Label>Description (English)</Label>
+                <Textarea
+                  value={contentForm.description_en || ''}
+                  onChange={(e) => setContentForm({ ...contentForm, description_en: e.target.value })}
+                />
+              </div>
+              <div>
+                <Label>Description (Amharic)</Label>
+                <Textarea
+                  value={contentForm.description_am || ''}
+                  onChange={(e) => setContentForm({ ...contentForm, description_am: e.target.value })}
+                />
+              </div>
+            </div>
 
-        <div className="grid gap-5 md:grid-cols-2">
-          <FieldGroup id="a-title-en" label="Title (English)">
-            <Input
-              id="a-title-en"
-              value={contentForm.title_en || ''}
-              onChange={(e) => setContentForm({ ...contentForm, title_en: e.target.value })}
-            />
-          </FieldGroup>
-          <FieldGroup id="a-title-am" label="Title (Amharic)">
-            <Input
-              id="a-title-am"
-              value={contentForm.title_am || ''}
-              onChange={(e) => setContentForm({ ...contentForm, title_am: e.target.value })}
-            />
-          </FieldGroup>
-        </div>
-        <div className="grid gap-5 md:grid-cols-2">
-          <FieldGroup id="a-desc-en" label="Description (English)">
-            <Textarea
-              id="a-desc-en"
-              value={contentForm.description_en || ''}
-              onChange={(e) => setContentForm({ ...contentForm, description_en: e.target.value })}
-            />
-          </FieldGroup>
-          <FieldGroup id="a-desc-am" label="Description (Amharic)">
-            <Textarea
-              id="a-desc-am"
-              value={contentForm.description_am || ''}
-              onChange={(e) => setContentForm({ ...contentForm, description_am: e.target.value })}
-            />
-          </FieldGroup>
-        </div>
+            <div className="border-t pt-4">
+              <h3 className="font-medium mb-2">Mission</h3>
+              <div className="grid md:grid-cols-2 gap-4 mb-4">
+                <Input
+                  placeholder="Mission Title (EN)"
+                  value={contentForm.mission_title_en || ''}
+                  onChange={(e) => setContentForm({ ...contentForm, mission_title_en: e.target.value })}
+                />
+                <Input
+                  placeholder="Mission Title (AM)"
+                  value={contentForm.mission_title_am || ''}
+                  onChange={(e) => setContentForm({ ...contentForm, mission_title_am: e.target.value })}
+                />
+                <Textarea
+                  placeholder="Mission Content (EN)"
+                  value={contentForm.mission_content_en || ''}
+                  onChange={(e) => setContentForm({ ...contentForm, mission_content_en: e.target.value })}
+                />
+                <Textarea
+                  placeholder="Mission Content (AM)"
+                  value={contentForm.mission_content_am || ''}
+                  onChange={(e) => setContentForm({ ...contentForm, mission_content_am: e.target.value })}
+                />
+              </div>
+            </div>
 
-        <div className="border-t border-[var(--hairline)] pt-6 space-y-5">
-          <h3 className="text-[13px] font-medium text-[var(--ink-2)]">Mission</h3>
-          <div className="grid gap-5 md:grid-cols-2">
-            <FieldGroup id="a-mtitle-en" label="Mission title (English)">
-              <Input
-                id="a-mtitle-en"
-                value={contentForm.mission_title_en || ''}
-                onChange={(e) => setContentForm({ ...contentForm, mission_title_en: e.target.value })}
-              />
-            </FieldGroup>
-            <FieldGroup id="a-mtitle-am" label="Mission title (Amharic)">
-              <Input
-                id="a-mtitle-am"
-                value={contentForm.mission_title_am || ''}
-                onChange={(e) => setContentForm({ ...contentForm, mission_title_am: e.target.value })}
-              />
-            </FieldGroup>
-            <FieldGroup id="a-mbody-en" label="Mission statement (English)">
-              <Textarea
-                id="a-mbody-en"
-                value={contentForm.mission_content_en || ''}
-                onChange={(e) => setContentForm({ ...contentForm, mission_content_en: e.target.value })}
-              />
-            </FieldGroup>
-            <FieldGroup id="a-mbody-am" label="Mission statement (Amharic)">
-              <Textarea
-                id="a-mbody-am"
-                value={contentForm.mission_content_am || ''}
-                onChange={(e) => setContentForm({ ...contentForm, mission_content_am: e.target.value })}
-              />
-            </FieldGroup>
-          </div>
-        </div>
+            <div className="border-t pt-4">
+              <h3 className="font-medium mb-2">Vision</h3>
+              <div className="grid md:grid-cols-2 gap-4 mb-4">
+                <Input
+                  placeholder="Vision Title (EN)"
+                  value={contentForm.vision_title_en || ''}
+                  onChange={(e) => setContentForm({ ...contentForm, vision_title_en: e.target.value })}
+                />
+                <Input
+                  placeholder="Vision Title (AM)"
+                  value={contentForm.vision_title_am || ''}
+                  onChange={(e) => setContentForm({ ...contentForm, vision_title_am: e.target.value })}
+                />
+                <Textarea
+                  placeholder="Vision Content (EN)"
+                  value={contentForm.vision_content_en || ''}
+                  onChange={(e) => setContentForm({ ...contentForm, vision_content_en: e.target.value })}
+                />
+                <Textarea
+                  placeholder="Vision Content (AM)"
+                  value={contentForm.vision_content_am || ''}
+                  onChange={(e) => setContentForm({ ...contentForm, vision_content_am: e.target.value })}
+                />
+              </div>
+            </div>
 
-        <div className="border-t border-[var(--hairline)] pt-6 space-y-5">
-          <h3 className="text-[13px] font-medium text-[var(--ink-2)]">Vision</h3>
-          <div className="grid gap-5 md:grid-cols-2">
-            <FieldGroup id="a-vtitle-en" label="Vision title (English)">
-              <Input
-                id="a-vtitle-en"
-                value={contentForm.vision_title_en || ''}
-                onChange={(e) => setContentForm({ ...contentForm, vision_title_en: e.target.value })}
-              />
-            </FieldGroup>
-            <FieldGroup id="a-vtitle-am" label="Vision title (Amharic)">
-              <Input
-                id="a-vtitle-am"
-                value={contentForm.vision_title_am || ''}
-                onChange={(e) => setContentForm({ ...contentForm, vision_title_am: e.target.value })}
-              />
-            </FieldGroup>
-            <FieldGroup id="a-vbody-en" label="Vision statement (English)">
-              <Textarea
-                id="a-vbody-en"
-                value={contentForm.vision_content_en || ''}
-                onChange={(e) => setContentForm({ ...contentForm, vision_content_en: e.target.value })}
-              />
-            </FieldGroup>
-            <FieldGroup id="a-vbody-am" label="Vision statement (Amharic)">
-              <Textarea
-                id="a-vbody-am"
-                value={contentForm.vision_content_am || ''}
-                onChange={(e) => setContentForm({ ...contentForm, vision_content_am: e.target.value })}
-              />
-            </FieldGroup>
-          </div>
-        </div>
-
-        <Button onClick={handleSaveContent}>
-          <Save strokeWidth={1.5} /> Save content
-        </Button>
+            <Button onClick={handleSaveContent}><Save className="w-4 h-4 mr-2" /> Save Content</Button>
+          </CardContent>
+        </Card>
       </div>
 
-      <div className="space-y-6 border-t border-[var(--hairline)] pt-10">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <h3 className="display-md">Team members</h3>
-          <Button onClick={startNewMember}>
-            <Plus strokeWidth={1.5} /> Add member
+      <div className="space-y-6">
+        <div className="flex justify-between items-center">
+          <h2 className="text-xl font-semibold">Team Members</h2>
+          <Button onClick={() => { setEditingMemberId(0); setMemberForm({ sort_order: 0 }); }}>
+            <Plus className="w-4 h-4 mr-2" /> Add Member
           </Button>
         </div>
 
         {editingMemberId !== null && (
-          <div className="space-y-5 border border-[var(--hairline-strong)] bg-[var(--paper-2)]/50 p-6 rounded-[2px]">
-            <div className="grid gap-5 md:grid-cols-2">
-              <FieldGroup id="m-name" label="Name">
-                <Input
-                  id="m-name"
-                  value={memberForm.name || ''}
-                  onChange={(e) => setMemberForm({ ...memberForm, name: e.target.value })}
-                />
-              </FieldGroup>
-              <FieldGroup id="m-img" label="Image URL">
-                <Input
-                  id="m-img"
-                  value={memberForm.image_url || ''}
-                  onChange={(e) => setMemberForm({ ...memberForm, image_url: e.target.value })}
-                />
-              </FieldGroup>
-            </div>
-            <div className="grid gap-5 md:grid-cols-2">
-              <FieldGroup id="m-r-en" label="Role (English)">
-                <Input
-                  id="m-r-en"
-                  value={memberForm.role_en || ''}
-                  onChange={(e) => setMemberForm({ ...memberForm, role_en: e.target.value })}
-                />
-              </FieldGroup>
-              <FieldGroup id="m-r-am" label="Role (Amharic)">
-                <Input
-                  id="m-r-am"
-                  value={memberForm.role_am || ''}
-                  onChange={(e) => setMemberForm({ ...memberForm, role_am: e.target.value })}
-                />
-              </FieldGroup>
-            </div>
-            <div className="grid gap-5 md:grid-cols-2">
-              <FieldGroup id="m-b-en" label="Bio (English)">
-                <Textarea
-                  id="m-b-en"
-                  value={memberForm.bio_en || ''}
-                  onChange={(e) => setMemberForm({ ...memberForm, bio_en: e.target.value })}
-                />
-              </FieldGroup>
-              <FieldGroup id="m-b-am" label="Bio (Amharic)">
-                <Textarea
-                  id="m-b-am"
-                  value={memberForm.bio_am || ''}
-                  onChange={(e) => setMemberForm({ ...memberForm, bio_am: e.target.value })}
-                />
-              </FieldGroup>
-            </div>
+          <Card>
+            <CardContent className="pt-6 space-y-4">
+              <div className="grid md:grid-cols-2 gap-4">
+                <div>
+                  <Label>Name</Label>
+                  <Input
+                    value={memberForm.name || ''}
+                    onChange={(e) => setMemberForm({ ...memberForm, name: e.target.value })}
+                  />
+                </div>
+                <div>
+                  <Label>Image URL</Label>
+                  <Input
+                    value={memberForm.image_url || ''}
+                    onChange={(e) => setMemberForm({ ...memberForm, image_url: e.target.value })}
+                  />
+                </div>
+              </div>
+              <div className="grid md:grid-cols-2 gap-4">
+                <div>
+                  <Label>Role (English)</Label>
+                  <Input
+                    value={memberForm.role_en || ''}
+                    onChange={(e) => setMemberForm({ ...memberForm, role_en: e.target.value })}
+                  />
+                </div>
+                <div>
+                  <Label>Role (Amharic)</Label>
+                  <Input
+                    value={memberForm.role_am || ''}
+                    onChange={(e) => setMemberForm({ ...memberForm, role_am: e.target.value })}
+                  />
+                </div>
+              </div>
+              <div className="grid md:grid-cols-2 gap-4">
+                <div>
+                  <Label>Bio (English)</Label>
+                  <Textarea
+                    value={memberForm.bio_en || ''}
+                    onChange={(e) => setMemberForm({ ...memberForm, bio_en: e.target.value })}
+                  />
+                </div>
+                <div>
+                  <Label>Bio (Amharic)</Label>
+                  <Textarea
+                    value={memberForm.bio_am || ''}
+                    onChange={(e) => setMemberForm({ ...memberForm, bio_am: e.target.value })}
+                  />
+                </div>
+              </div>
 
-            <div className="flex flex-wrap gap-3 pt-2">
-              <Button onClick={handleSaveMember}>
-                <Save strokeWidth={1.5} /> Save member
-              </Button>
-              <Button variant="outline" onClick={() => { setEditingMemberId(null); setMemberForm({}); }}>
-                Cancel
-              </Button>
-            </div>
-          </div>
+              <div className="flex gap-2">
+                <Button onClick={handleSaveMember}><Save className="w-4 h-4 mr-2" /> Save Member</Button>
+                <Button variant="outline" onClick={() => { setEditingMemberId(null); setMemberForm({}); }}>Cancel</Button>
+              </div>
+            </CardContent>
+          </Card>
         )}
 
-        {!teamMembers?.length ? (
-          <EmptyState
-            title="No team members listed"
-            description="Add a team member to display their role and bio on the About page."
-            actionLabel="Add member"
-            onAction={startNewMember}
-          />
-        ) : (
-          <div className="overflow-x-auto border-y border-[var(--hairline)]">
-            <table className="w-full border-collapse text-left text-[15px]">
-              <thead>
-                <tr className="border-b border-[var(--hairline)] text-[13px] font-medium text-[var(--ink-2)]">
-                  <th className="py-3.5 pr-4">Member</th>
-                  <th className="py-3.5 px-4">Role</th>
-                  <th className="py-3.5 pl-4 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[var(--hairline)]">
-                {teamMembers.map((member) => {
-                  const initials = member.name
-                    .split(' ')
-                    .map((w) => w[0])
-                    .slice(0, 2)
-                    .join('')
-                    .toUpperCase();
-
-                  return (
-                    <tr key={member.id} className="transition-colors hover:bg-[var(--paper-2)]">
-                      <td className="py-4 pr-4">
-                        <div className="flex items-center gap-3">
-                          <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[2px] border border-[var(--hairline)] bg-[var(--paper-2)] font-serif text-sm text-[var(--forest)]">
-                            {initials}
-                          </span>
-                          <span className="font-medium text-[var(--ink)]">{member.name}</span>
-                        </div>
-                      </td>
-                      <td className="py-4 px-4 text-sm text-[var(--ink-2)]">{member.role_en}</td>
-                      <td className="py-4 pl-4 text-right">
-                        <div className="inline-flex gap-2">
-                          <Button variant="outline" size="sm" onClick={() => handleEditMember(member)}>
-                            Edit
-                          </Button>
-                          <Button variant="destructive" size="icon" aria-label={`Delete ${member.name}`} onClick={() => handleDeleteMember(member.id)}>
-                            <Trash2 strokeWidth={1.5} />
-                          </Button>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        )}
+        <div className="space-y-4">
+          {teamMembers?.map((member) => (
+            <Card key={member.id}>
+              <CardContent className="pt-6 flex justify-between items-start">
+                <div className="flex gap-4">
+                  <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center overflow-hidden">
+                    {member.image_url ? <img src={member.image_url} className="w-full h-full object-cover" /> : <div className="w-full h-full bg-gray-200" />}
+                  </div>
+                  <div>
+                    <p className="font-semibold">{member.name}</p>
+                    <p className="text-sm text-muted-foreground">{member.role_en}</p>
+                  </div>
+                </div>
+                <div className="flex gap-2">
+                  <Button variant="outline" size="sm" onClick={() => handleEditMember(member)}>Edit</Button>
+                  <Button variant="destructive" size="sm" onClick={() => handleDeleteMember(member.id)}>
+                    <Trash2 className="w-4 h-4" />
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
       </div>
     </div>
   );
 };
 
-const NAV_ITEMS: { key: TabKey; label: { en: string; am: string }; icon: React.ComponentType<{ className?: string; strokeWidth?: number }> }[] = [
-  { key: 'home', label: { en: 'Home', am: 'መነሻ' }, icon: Home },
-  { key: 'services', label: { en: 'Services', am: 'አገልግሎቶች' }, icon: Briefcase },
-  { key: 'about', label: { en: 'About', am: 'ስለ እኛ' }, icon: Info },
-  { key: 'testimonials', label: { en: 'Testimonials', am: 'ምስክርነቶች' }, icon: Users },
-  { key: 'contact', label: { en: 'Contact info', am: 'መገኛ' }, icon: Phone },
-  { key: 'pricing', label: { en: 'Pricing', am: 'ዋጋ' }, icon: CreditCard },
-];
-
 const Admin: React.FC = () => {
   const { session, loading, signOut } = useAuth();
-  const { t } = useLanguage();
-  const [activeTab, setActiveTab] = useState<TabKey>('home');
-  const [railCollapsed, setRailCollapsed] = useState(false);
 
   if (loading) {
-    return (
-      <div className="min-h-screen bg-[var(--paper)] p-8">
-        <div className="container-custom">
-          <DashboardSkeleton rows={5} />
-        </div>
-      </div>
-    );
+    return <div className="min-h-screen flex items-center justify-center">Loading...</div>;
   }
 
   if (!session) {
     return <AdminLogin />;
   }
 
-  if (!session.user.email || !ALLOWED_ADMIN_EMAILS.includes(session.user.email)) {
+  // Double check email here as well for safety
+  const allowedEmails = ['birukkida825@gmail.com', 'kidanebiruk33@gmail.com'];
+  if (!session.user.email || !allowedEmails.includes(session.user.email)) {
     return <AdminLogin />;
   }
 
   return (
-    <div className="min-h-screen bg-[var(--paper)] text-[var(--ink)]">
-      {/* Top Bar */}
-      <header className="sticky top-0 z-40 h-[72px] border-b border-[var(--hairline)] bg-[rgba(245,245,240,0.92)] backdrop-blur-md">
-        <div className="flex h-full items-center justify-between gap-4 px-5 md:px-8">
-          <div className="flex items-center gap-3">
-            <Link to="/" className="inline-flex min-h-11 items-center gap-3" aria-label="BROOK AI home">
-              <BrookLogoMark />
-              <span lang="en" className="whitespace-nowrap text-[15px] font-semibold tracking-tight">
-                BROOK AI
-              </span>
-            </Link>
-            <span aria-hidden="true" className="text-[var(--ink-3)]">/</span>
-            <h1 className="font-sans text-[15px] font-medium text-[var(--ink-2)]">
-              {t({ en: 'Dashboard', am: 'ዳሽቦርድ' })}
-            </h1>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <LanguageSegmentedControl />
-            <Link
-              to="/"
-              className="hidden min-h-11 items-center gap-1.5 px-2 text-sm text-[var(--ink-2)] hover:text-[var(--ink)] sm:inline-flex"
-            >
-              <ArrowLeft className="size-4" strokeWidth={1.5} />
-              <span className="link-underline py-0.5">{t({ en: 'View site', am: 'ጣቢያውን ይመልከቱ' })}</span>
-            </Link>
-            <Button variant="outline" size="sm" onClick={() => signOut()}>
-              <LogOut strokeWidth={1.5} />
-              <span className="hidden sm:inline">{t({ en: 'Sign out', am: 'ውጣ' })}</span>
-            </Button>
-          </div>
+    <div className="min-h-screen bg-background">
+      <header className="border-b border-border">
+        <div className="container mx-auto px-4 py-4 flex justify-between items-center">
+          <h1 className="text-2xl font-bold text-foreground">BROOK AI Admin</h1>
+          <Button variant="outline" onClick={() => signOut()}>
+            <LogOut className="w-4 h-4 mr-2" /> Logout
+          </Button>
         </div>
       </header>
 
-      {/* Mobile Tab Strip */}
-      <nav
-        aria-label="Dashboard sections"
-        className="flex gap-1 overflow-x-auto border-b border-[var(--hairline)] px-5 py-2 md:hidden"
-      >
-        {NAV_ITEMS.map((item) => {
-          const Icon = item.icon;
-          const active = activeTab === item.key;
-          return (
-            <button
-              key={item.key}
-              type="button"
-              onClick={() => setActiveTab(item.key)}
-              aria-current={active ? 'page' : undefined}
-              className={`inline-flex min-h-11 shrink-0 items-center gap-2 rounded-[2px] px-3 text-sm transition-colors ${
-                active
-                  ? 'bg-[var(--forest)] text-[var(--paper)]'
-                  : 'text-[var(--ink-2)] hover:bg-[var(--paper-2)]'
-              }`}
-            >
-              <Icon className="size-4" strokeWidth={1.5} />
-              <span>{t(item.label)}</span>
-            </button>
-          );
-        })}
-      </nav>
+      <main className="container mx-auto px-4 py-8">
+        <Tabs defaultValue="home">
+          <TabsList className="mb-8 flex flex-wrap h-auto gap-2">
+            <TabsTrigger value="home" className="flex items-center gap-2">
+              <Home className="w-4 h-4" /> Home
+            </TabsTrigger>
+            <TabsTrigger value="services" className="flex items-center gap-2">
+              <Briefcase className="w-4 h-4" /> Services
+            </TabsTrigger>
+            <TabsTrigger value="about" className="flex items-center gap-2">
+              <Info className="w-4 h-4" /> About
+            </TabsTrigger>
+            <TabsTrigger value="testimonials" className="flex items-center gap-2">
+              <Users className="w-4 h-4" /> Testimonials
+            </TabsTrigger>
+            <TabsTrigger value="contact" className="flex items-center gap-2">
+              <Phone className="w-4 h-4" /> Contact Info
+            </TabsTrigger>
+            <TabsTrigger value="pricing" className="flex items-center gap-2">
+              <CreditCard className="w-4 h-4" /> Pricing
+            </TabsTrigger>
+          </TabsList>
 
-      {/* Desktop 240px Collapsible Rail + Main Content */}
-      <div className="flex min-h-[calc(100vh-72px)]">
-        <aside
-          aria-label="Dashboard navigation"
-          className={`hidden shrink-0 flex-col justify-between border-r border-[var(--hairline)] bg-[var(--paper)] transition-[width] duration-200 ease-brook md:flex ${
-            railCollapsed ? 'w-[72px]' : 'w-[240px]'
-          }`}
-        >
-          <nav className="p-3 space-y-1">
-            {NAV_ITEMS.map((item) => {
-              const Icon = item.icon;
-              const active = activeTab === item.key;
-              return (
-                <button
-                  key={item.key}
-                  type="button"
-                  onClick={() => setActiveTab(item.key)}
-                  aria-current={active ? 'page' : undefined}
-                  title={railCollapsed ? t(item.label) : undefined}
-                  className={`flex min-h-11 w-full items-center gap-3 rounded-[2px] px-3 text-[15px] transition-colors ${
-                    active
-                      ? 'bg-[var(--paper-2)] font-medium text-[var(--forest)] border-l-2 border-[var(--forest)]'
-                      : 'text-[var(--ink-2)] hover:bg-[var(--paper-2)] hover:text-[var(--ink)]'
-                  }`}
-                >
-                  <Icon className="size-4 shrink-0" strokeWidth={1.5} />
-                  {!railCollapsed && <span className="truncate">{t(item.label)}</span>}
-                </button>
-              );
-            })}
-          </nav>
-
-          <div className="border-t border-[var(--hairline)] p-3">
-            <button
-              type="button"
-              onClick={() => setRailCollapsed((v) => !v)}
-              aria-label={railCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-              className="flex min-h-11 w-full items-center gap-3 rounded-[2px] px-3 text-sm text-[var(--ink-2)] transition-colors hover:bg-[var(--paper-2)] hover:text-[var(--ink)]"
-            >
-              {railCollapsed ? (
-                <PanelLeftOpen className="size-4 shrink-0" strokeWidth={1.5} />
-              ) : (
-                <>
-                  <PanelLeftClose className="size-4 shrink-0" strokeWidth={1.5} />
-                  <span>Collapse</span>
-                </>
-              )}
-            </button>
-          </div>
-        </aside>
-
-        <main id="main-content" className="min-w-0 flex-1 px-5 py-10 md:px-12 md:py-12">
-          <div className="mx-auto max-w-4xl">
-            {activeTab === 'home' && <HomeTab />}
-            {activeTab === 'services' && <ServicesTab />}
-            {activeTab === 'about' && <AboutTab />}
-            {activeTab === 'testimonials' && <TestimonialsTab />}
-            {activeTab === 'contact' && <ContactInfoTab />}
-            {activeTab === 'pricing' && <PricingTab />}
-          </div>
-        </main>
-      </div>
+          <TabsContent value="home">
+            <HomeTab />
+          </TabsContent>
+          <TabsContent value="services">
+            <ServicesTab />
+          </TabsContent>
+          <TabsContent value="about">
+            <AboutTab />
+          </TabsContent>
+          <TabsContent value="testimonials">
+            <TestimonialsTab />
+          </TabsContent>
+          <TabsContent value="contact">
+            <ContactInfoTab />
+          </TabsContent>
+          <TabsContent value="pricing">
+            <PricingTab />
+          </TabsContent>
+        </Tabs>
+      </main>
     </div>
   );
 };

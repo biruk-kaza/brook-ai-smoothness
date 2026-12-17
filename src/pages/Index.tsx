@@ -1,3 +1,4 @@
+import { ProcessSection } from '@/components/sections/ProcessSection';
 import React from 'react';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
@@ -10,10 +11,11 @@ import { CTASection } from '@/components/sections/CTASection';
 const Index: React.FC = () => (
   <div className="min-h-screen bg-background">
     <Navbar />
-    <main id="main-content">
+    <main>
       <Hero />
       <ServicesSection />
-      <TestimonialsSection />
+      <ProcessSection />
+      <TestimonialsSection hideWhenEmpty />
       <PricingSection />
       <CTASection />
     </main>

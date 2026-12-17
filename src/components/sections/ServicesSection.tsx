@@ -1,98 +1,15 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
+import { ArrowUpRight, Workflow, Compass, Code2 } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { services, uiStrings } from '@/config/content';
 import { useServicesContent, useServiceItems } from '@/hooks/useSiteContent';
 
-/** Consistent 1.5px stroke icons on a 48x48 grid, animated subtly on parent .group hover. */
-export const ServiceIcon: React.FC<{ name: string }> = ({ name }) => {
-  if (/automat/i.test(name)) {
-    return (
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 48 48"
-        width="48"
-        height="48"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        className="h-12 w-12 text-[var(--forest)] transition-colors duration-200 group-hover:text-[var(--forest-deep)]"
-      >
-        <path
-          d="M6 12h9c6 0 6 12 12 12h15"
-          className="transition-transform duration-200 ease-brook group-hover:translate-x-0.5"
-        />
-        <path d="M6 24h36" />
-        <path
-          d="M6 36h9c6 0 6-12 12-12"
-          className="transition-transform duration-200 ease-brook group-hover:translate-x-0.5"
-        />
-        <circle cx="40" cy="24" r="2.25" fill="currentColor" stroke="none" />
-      </svg>
-    );
-  }
-
-  if (/consult/i.test(name)) {
-    return (
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 48 48"
-        width="48"
-        height="48"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        className="h-12 w-12 text-[var(--forest)] transition-colors duration-200 group-hover:text-[var(--forest-deep)]"
-      >
-        <path
-          d="M6 38h10V28h10V18h10V10h6"
-          className="transition-transform duration-200 ease-brook group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-        />
-        <path
-          d="M38 6l4 4-4 4"
-          className="transition-transform duration-200 ease-brook group-hover:translate-x-1"
-        />
-      </svg>
-    );
-  }
-
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 48 48"
-      width="48"
-      height="48"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className="h-12 w-12 text-[var(--forest)] transition-colors duration-200 group-hover:text-[var(--forest-deep)]"
-    >
-      <rect x="6" y="8" width="36" height="32" rx="1.5" />
-      <path d="M6 16h36" />
-      <path
-        d="M12 24h14M12 31h10"
-        className="transition-transform duration-200 ease-brook group-hover:translate-x-0.5"
-      />
-      <rect
-        x="29"
-        y="22"
-        width="8"
-        height="11"
-        rx="1"
-        className="transition-transform duration-200 ease-brook group-hover:-translate-x-0.5"
-      />
-    </svg>
-  );
+export const Glyph: React.FC<{ name: string }> = ({ name }) => {
+  if (/automat/i.test(name)) return <Workflow className="size-5 text-primary" />;
+  if (/consult/i.test(name)) return <Compass className="size-5 text-primary" />;
+  return <Code2 className="size-5 text-primary" />;
 };
-
-export const Glyph = ServiceIcon;
 
 export const ServicesSection: React.FC = () => {
   const { t, language } = useLanguage();
@@ -109,8 +26,8 @@ export const ServicesSection: React.FC = () => {
       ? pageContent.description_am
       : pageContent.description_en
     : t({
-        en: 'Three services, one team. Start with the one that matches the problem you have today.',
-        am: 'ሶስት አገልግሎቶች፣ አንድ ቡድን። ዛሬ ካለዎት ችግር ጋር ከሚስማማው ይጀምሩ።',
+        en: 'Focused engineering capabilities built around measurable business outcomes.',
+        am: 'በሚለካ የንግድ ውጤት ዙሪያ የተገነቡ የኢንጂነሪንግ አገልግሎቶች።',
       });
 
   const items =
@@ -121,53 +38,42 @@ export const ServicesSection: React.FC = () => {
       title_am: s.title.am,
       short_desc_en: s.shortDesc.en,
       short_desc_am: s.shortDesc.am,
+      features_en: s.features.en,
+      features_am: s.features.am,
     }));
 
   return (
-    <section className="section-padding border-t border-[var(--hairline)]" aria-labelledby="services-heading">
+    <section className="section-padding" aria-labelledby="services-heading">
       <div className="container-custom">
-        <div className="grid gap-6 md:grid-cols-12">
-          <div className="md:col-span-6">
-            <p className="eyebrow mb-3">{t({ en: 'Capabilities', am: 'አገልግሎቶች' })}</p>
+        <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+          <div>
             <h2 id="services-heading" className="display-lg">
               {title}
             </h2>
           </div>
-          <p className="lede md:col-span-5 md:col-start-8 md:self-end">{description}</p>
+          <p className="lede md:max-w-[44ch]">{description}</p>
         </div>
 
-        <ul className="rule-list mt-14 border-y border-[var(--hairline)] md:mt-20">
+        <div className="mt-14 border-t border-border">
           {items.map((service) => (
-            <li key={service.id}>
-              <Link
-                to={`/services/${service.id}`}
-                className="group -mx-4 grid items-center gap-4 px-4 py-8 transition-colors duration-200 hover:bg-[var(--paper-2)] md:grid-cols-12 md:gap-8 md:py-10"
-              >
-                <div className="flex items-center gap-5 md:col-span-5">
-                  <ServiceIcon name={service.title_en} />
-                  <h3 className="display-md">
-                    <span className="link-underline py-0.5 group-hover:bg-[length:100%_1px]">
-                      {language === 'am' ? service.title_am : service.title_en}
-                    </span>
-                  </h3>
-                </div>
-
-                <p className="text-[var(--ink-2)] md:col-span-5">
-                  {language === 'am' ? service.short_desc_am : service.short_desc_en}
-                </p>
-
-                <span className="inline-flex min-h-11 items-center gap-2 whitespace-nowrap text-[15px] font-medium text-[var(--ink)] md:col-span-2 md:justify-end">
-                  <span>{t(uiStrings.learnMore)}</span>
-                  <ArrowRight
-                    className="size-4 shrink-0 transition-transform duration-200 ease-brook group-hover:translate-x-1"
-                    strokeWidth={1.5}
-                    aria-hidden="true"
-                  />
-                </span>
-              </Link>
-            </li>
+            <Link key={service.id} to={`/services/${service.id}`} className="group grid gap-4 border-b border-border py-10 md:grid-cols-12 md:items-center">
+              <h3 className="text-3xl font-light tracking-tight transition-transform group-hover:translate-x-2 md:col-span-5 md:text-4xl">
+                {language === 'am' ? service.title_am : service.title_en}
+              </h3>
+              <div className="md:col-span-6">
+                <p className="max-w-[52ch] text-muted-foreground">{language === 'am' ? service.short_desc_am : service.short_desc_en}</p>
+                <ul className="mt-4 flex flex-wrap gap-2">
+                  {((language === 'am' ? service.features_am : service.features_en) ?? []).slice(0, 3).map((f) => (
+                    <li key={f} className="rounded-full border border-border px-3 py-1 text-xs">{f}</li>
+                  ))}
+                </ul>
+              </div>
+              <span className="grid size-12 place-items-center rounded-full border border-border transition-colors group-hover:border-transparent group-hover:bg-[hsl(var(--flow))] group-hover:text-[hsl(192_65%_11%)] md:justify-self-end">
+                <ArrowUpRight className="size-5" />
+              </span>
+            </Link>
           ))}
-        </ul>
+        </div>
       </div>
     </section>
   );

@@ -1,289 +1,143 @@
-/* Self-hosted, subsetted typography with explicit unicode ranges (including Ethiopic U+1360-U+137C) */
-@font-face {
-  font-family: 'Newsreader';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 400;
-  src: url('/fonts/newsreader-latin-400.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: 'Newsreader';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 500;
-  src: url('/fonts/newsreader-latin-500.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: 'Newsreader';
-  font-style: italic;
-  font-display: swap;
-  font-weight: 400;
-  src: url('/fonts/newsreader-latin-400-italic.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-
-@font-face {
-  font-family: 'Noto Serif Ethiopic';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 400;
-  src: url('/fonts/noto-serif-ethiopic-400.woff2') format('woff2');
-  unicode-range: U+030E, U+1200-1399, U+2D80-2DDE, U+AB01-AB2E;
-}
-@font-face {
-  font-family: 'Noto Serif Ethiopic';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 500;
-  src: url('/fonts/noto-serif-ethiopic-500.woff2') format('woff2');
-  unicode-range: U+030E, U+1200-1399, U+2D80-2DDE, U+AB01-AB2E;
-}
-
-@font-face {
-  font-family: 'Inter';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 400;
-  src: url('/fonts/inter-latin-400.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: 'Inter';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 500;
-  src: url('/fonts/inter-latin-500.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: 'Inter';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 600;
-  src: url('/fonts/inter-latin-600.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-
-@font-face {
-  font-family: 'Noto Sans Ethiopic';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 400;
-  src: url('/fonts/noto-sans-ethiopic-400.woff2') format('woff2');
-  unicode-range: U+030E, U+1200-1399, U+2D80-2DDE, U+AB01-AB2E;
-}
-@font-face {
-  font-family: 'Noto Sans Ethiopic';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 500;
-  src: url('/fonts/noto-sans-ethiopic-500.woff2') format('woff2');
-  unicode-range: U+030E, U+1200-1399, U+2D80-2DDE, U+AB01-AB2E;
-}
-@font-face {
-  font-family: 'Noto Sans Ethiopic';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 600;
-  src: url('/fonts/noto-sans-ethiopic-600.woff2') format('woff2');
-  unicode-range: U+030E, U+1200-1399, U+2D80-2DDE, U+AB01-AB2E;
-}
-
-/* Size-adjusted fallback metrics for zero layout shift on font swap */
-@font-face {
-  font-family: 'Newsreader Fallback';
-  src: local('Georgia'), local('Times New Roman');
-  size-adjust: 97%;
-  ascent-override: 96%;
-  descent-override: 24%;
-  line-gap-override: 0%;
-}
-@font-face {
-  font-family: 'Inter Fallback';
-  src: local('Arial'), local('Helvetica Neue'), local('Segoe UI');
-  size-adjust: 107%;
-  ascent-override: 90%;
-  descent-override: 22%;
-  line-gap-override: 0%;
-}
+@import "@fontsource-variable/bricolage-grotesque/opsz.css";
+@import "@fontsource/noto-sans-ethiopic/ethiopic-400.css";
+@import "@fontsource/noto-sans-ethiopic/ethiopic-500.css";
+@import "@fontsource/noto-sans-ethiopic/ethiopic-600.css";
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 /*
-  BROOK AI Design Tokens
-  Warm paper + deep forest green + sharp architectural corners.
-  8px base grid; structure from 1px hairlines and whitespace.
+  BROOK AI Precision Studio Design System
+  Clean cool architectural canvas + carbon ink + electric cobalt accent.
+  Light is default; toggleable to dark via .dark class on <html>.
 */
 @layer base {
   :root {
-    /* Core palette tokens */
-    --paper: #F5F5F0;
-    --paper-2: #EDEDE5;
-    --ink: #0F1A16;
-    --ink-2: #4A5651;
-    --ink-3: #7C8782;
-    --forest: #075B4B;
-    --forest-deep: #04372D;
-    --moss: #8DB5A6;
-    --hairline: rgba(15, 26, 22, 0.12);
-    --hairline-strong: rgba(15, 26, 22, 0.24);
+    --background: 240 20% 98%;
+    --foreground: 216 22% 5%;
 
-    /* Semantic feedback (muted) */
-    --success: #1C5D49;
-    --success-soft: rgba(28, 93, 73, 0.1);
-    --warn: #7A581B;
-    --warn-soft: rgba(122, 88, 27, 0.1);
-    --error: #8E2B26;
-    --error-soft: rgba(142, 43, 38, 0.1);
+    --card: 0 0% 100%;
+    --card-foreground: 216 22% 5%;
 
-    /* Elevation (popover/menu only) & focus */
-    --shadow-popover: 0 12px 32px -8px rgba(15, 26, 22, 0.14), 0 2px 6px rgba(15, 26, 22, 0.06);
-    --focus-ring: var(--forest);
+    --popover: 0 0% 100%;
+    --popover-foreground: 216 22% 5%;
 
-    /* Motion */
+    --primary: 216 100% 50%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 220 18% 95%;
+    --secondary-foreground: 216 22% 10%;
+
+    --muted: 220 18% 95%;
+    --muted-foreground: 215 11% 40%;
+
+    --accent: 220 20% 93%;
+    --accent-foreground: 216 22% 8%;
+
+    --destructive: 0 72% 48%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 220 17% 91%;
+    --input: 220 15% 84%;
+    --ring: 216 100% 50%;
+
+    --radius: 0.5rem;
+
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 216 22% 10%;
+    --sidebar-primary: 216 100% 50%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 220 18% 95%;
+    --sidebar-accent-foreground: 216 22% 10%;
+    --sidebar-border: 220 17% 91%;
+    --sidebar-ring: 216 100% 50%;
+
     --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-    --duration-micro: 160ms;
-    --duration-hover: 200ms;
-    --duration-reveal: 650ms;
-
-    /* Spacing & rhythm */
-    --container-max: 1400px;
-    --header-h: 72px;
-    --section-y: clamp(96px, 12vw, 200px);
-
-    /* HSL mapping for Tailwind & UI primitives */
-    --background: 60 20% 95%;
-    --foreground: 158 27% 8%;
-
-    --card: 60 20% 95%;
-    --card-foreground: 158 27% 8%;
-
-    --popover: 60 24% 97%;
-    --popover-foreground: 158 27% 8%;
-
-    --primary: 169 86% 19%;
-    --primary-foreground: 60 20% 95%;
-
-    --secondary: 60 19% 92%;
-    --secondary-foreground: 158 27% 8%;
-
-    --muted: 60 19% 92%;
-    --muted-foreground: 155 8% 31%;
-
-    --accent: 60 19% 92%;
-    --accent-foreground: 158 27% 8%;
-
-    --destructive: 3 58% 35%;
-    --destructive-foreground: 60 20% 95%;
-
-    --border: 150 9% 84%;
-    --input: 155 8% 68%;
-    --ring: 169 86% 19%;
-
-    --radius: 2px;
-
-    --sidebar-background: 60 19% 92%;
-    --sidebar-foreground: 158 27% 8%;
-    --sidebar-primary: 169 86% 19%;
-    --sidebar-primary-foreground: 60 20% 95%;
-    --sidebar-accent: 60 20% 95%;
-    --sidebar-accent-foreground: 158 27% 8%;
-    --sidebar-border: 150 9% 84%;
-    --sidebar-ring: 169 86% 19%;
+    --duration-fast: 150ms;
+    --duration-base: 220ms;
 
     color-scheme: light;
   }
 
-  [data-surface="forest"] {
-    --focus-ring: var(--paper);
-    --hairline: rgba(245, 245, 240, 0.18);
-    --border: 168 30% 24%;
-    --ring: 60 20% 95%;
+  .dark {
+    --background: 220 23% 5%;
+    --foreground: 210 20% 96%;
+
+    --card: 222 23% 8.5%;
+    --card-foreground: 210 20% 96%;
+
+    --popover: 222 23% 9.5%;
+    --popover-foreground: 210 20% 96%;
+
+    --primary: 217 91% 60%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 220 19% 13%;
+    --secondary-foreground: 210 20% 94%;
+
+    --muted: 220 19% 13%;
+    --muted-foreground: 218 11% 60%;
+
+    --accent: 220 20% 15%;
+    --accent-foreground: 210 20% 96%;
+
+    --destructive: 0 74% 62%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 220 20% 15%;
+    --input: 220 20% 21%;
+    --ring: 217 91% 60%;
+
+    --sidebar-background: 222 23% 8.5%;
+    --sidebar-foreground: 210 20% 94%;
+    --sidebar-primary: 217 91% 60%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 220 20% 15%;
+    --sidebar-accent-foreground: 210 20% 96%;
+    --sidebar-border: 220 20% 15%;
+    --sidebar-ring: 217 91% 60%;
+
+    color-scheme: dark;
   }
 }
 
 @layer base {
   * {
-    border-color: var(--hairline);
+    @apply border-border;
   }
 
   html {
     scroll-behavior: smooth;
-    background-color: var(--paper);
-    color: var(--ink);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
 
   body {
-    background-color: var(--paper);
-    color: var(--ink);
-    font-family: 'Inter', 'Noto Sans Ethiopic', 'Inter Fallback', system-ui, sans-serif;
-    font-size: 1.0625rem;
-    line-height: 1.75;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-    overflow-x: clip;
+    @apply bg-background text-foreground font-sans antialiased overflow-x-hidden;
+    font-size: 1rem;
+    line-height: 1.6;
   }
 
   h1, h2, h3 {
-    font-family: 'Newsreader', 'Noto Serif Ethiopic', 'Newsreader Fallback', Georgia, serif;
-    font-weight: 400;
-    line-height: 1.1;
+    @apply font-sans;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1.08;
     text-wrap: balance;
   }
 
   p {
     text-wrap: pretty;
-    max-width: 62ch;
-  }
-
-  /* Zero letter-spacing on Ethiopic text */
-  html[lang="am"] body,
-  html[lang="am"] h1,
-  html[lang="am"] h2,
-  html[lang="am"] h3,
-  html[lang="am"] .display-xl,
-  html[lang="am"] .display-lg,
-  html[lang="am"] .display-md,
-  [lang="am"] {
-    letter-spacing: 0 !important;
-  }
-
-  html[lang="en"] h1:not([lang="am"]),
-  html[lang="en"] h2:not([lang="am"]) {
-    letter-spacing: -0.02em;
   }
 
   ::selection {
-    background-color: rgba(7, 91, 75, 0.16);
-    color: var(--ink);
+    @apply bg-primary/15 text-foreground;
   }
 
   :focus-visible {
-    outline: 2px solid var(--focus-ring);
-    outline-offset: 3px;
-    border-radius: 1px;
-  }
-
-  /* Skip to main content link */
-  .skip-link {
-    position: fixed;
-    top: -100px;
-    left: 16px;
-    z-index: 100;
-    background: var(--forest);
-    color: var(--paper);
-    padding: 12px 18px;
-    font-size: 0.875rem;
-    font-weight: 500;
-    border-radius: 2px;
-    transition: transform var(--duration-micro) var(--ease-out);
-  }
-  .skip-link:focus {
-    top: 16px;
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
+    border-radius: 4px;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -300,174 +154,98 @@
 
 @layer components {
   .container-custom {
-    margin-inline: auto;
-    width: 100%;
-    max-width: var(--container-max);
-    padding-inline: clamp(20px, 4vw, 48px);
+    @apply mx-auto w-full max-w-[1200px] px-5 md:px-8;
   }
 
   .section-padding {
-    padding-block: var(--section-y);
+    @apply py-16 md:py-24;
   }
 
-  .section-padding-compact {
-    padding-block: clamp(64px, 8vw, 128px);
+  /* Subtle architectural dot/grid background for studio sections */
+  .bg-grid-pattern {
+    background-image:
+      linear-gradient(to right, hsl(var(--border) / 0.55) 1px, transparent 1px),
+      linear-gradient(to bottom, hsl(var(--border) / 0.55) 1px, transparent 1px);
+    background-size: 48px 48px;
   }
 
-  /* Fluid typographic scale */
-  .display-xl {
-    font-family: 'Newsreader', 'Noto Serif Ethiopic', 'Newsreader Fallback', Georgia, serif;
-    font-size: clamp(2.75rem, 1.8rem + 3.2vw, 5.75rem);
-    line-height: 1.1;
-    font-weight: 400;
-    text-wrap: balance;
+  /* Crisp surface elevation with hairline border */
+  .studio-card {
+    @apply rounded-xl border border-border bg-card transition-[border-color,box-shadow,transform] duration-200;
+    box-shadow: 0 1px 2px rgba(9, 11, 14, 0.03), 0 1px 1px rgba(9, 11, 14, 0.02);
+  }
+  .dark .studio-card {
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 8px 24px rgba(0, 0, 0, 0.25);
   }
 
-  .display-lg {
-    font-family: 'Newsreader', 'Noto Serif Ethiopic', 'Newsreader Fallback', Georgia, serif;
-    font-size: clamp(2rem, 1.45rem + 2vw, 3.5rem);
-    line-height: 1.12;
-    font-weight: 400;
-    text-wrap: balance;
-  }
-
-  .display-md {
-    font-family: 'Newsreader', 'Noto Serif Ethiopic', 'Newsreader Fallback', Georgia, serif;
-    font-size: clamp(1.5rem, 1.25rem + 1vw, 2.25rem);
-    line-height: 1.16;
-    font-weight: 400;
-    text-wrap: balance;
-  }
-
-  .eyebrow {
-    font-size: 0.8125rem;
-    line-height: 1.4;
-    font-weight: 500;
-    color: var(--forest);
-  }
-
-  .lede {
-    font-size: clamp(1rem, 0.95rem + 0.35vw, 1.1875rem);
-    line-height: 1.75;
-    color: var(--ink-2);
-    max-width: 62ch;
-  }
-
-  /* Left-drawing underline link */
+  /* Text link underline */
   .link-underline {
-    display: inline-flex;
-    align-items: center;
     background-image: linear-gradient(currentColor, currentColor);
     background-repeat: no-repeat;
     background-position: 0 100%;
     background-size: 0 1px;
-    transition: background-size var(--duration-hover) var(--ease-out), color var(--duration-hover) var(--ease-out);
+    transition: background-size var(--duration-base) var(--ease-out);
   }
   .link-underline:hover,
-  .link-underline[aria-current="page"],
-  [aria-current="page"] > .link-underline,
-  a:hover > .link-underline {
+  .link-underline[aria-current="page"] {
     background-size: 100% 1px;
   }
 
-  /* Hairline list separator */
+  /* Display type scale — engineered geometric sans */
+  .display-xl {
+    @apply font-sans text-[2.375rem] leading-[1.04] font-semibold md:text-[3.5rem] lg:text-[4.125rem];
+    letter-spacing: -0.035em;
+  }
+  .display-lg {
+    @apply font-sans text-[1.875rem] leading-[1.1] font-semibold md:text-[2.625rem];
+    letter-spacing: -0.03em;
+  }
+  .display-md {
+    @apply font-sans text-[1.25rem] leading-[1.2] font-semibold md:text-[1.5rem];
+    letter-spacing: -0.02em;
+  }
+  .lede {
+    @apply text-base md:text-[1.125rem] text-muted-foreground max-w-[54ch];
+    line-height: 1.65;
+  }
+
   .rule-list > * + * {
-    border-top: 1px solid var(--hairline);
-  }
-
-  /* Smooth CSS grid-template-rows accordion */
-  .accordion-grid {
-    display: grid;
-    grid-template-rows: 0fr;
-    visibility: hidden;
-    transition: grid-template-rows 320ms var(--ease-out), opacity 240ms var(--ease-out), visibility 320ms;
-    opacity: 0;
-  }
-  .accordion-grid[data-state="open"] {
-    grid-template-rows: 1fr;
-    visibility: visible;
-    opacity: 1;
-  }
-  .accordion-grid > div {
-    overflow: hidden;
-  }
-
-  /* Reveals: translateY(12px) to 0 + fade */
-  @keyframes brook-enter {
-    from {
-      opacity: 0;
-      transform: translateY(12px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-
-  .reveal-item {
-    animation: brook-enter var(--duration-reveal) var(--ease-out) both;
-  }
-
-  /* BrookLines draw-in + slow ambient pulse */
-  @keyframes brook-line-draw {
-    to {
-      stroke-dashoffset: 0;
-    }
-  }
-
-  @keyframes brook-line-pulse {
-    0%, 100% {
-      stroke-opacity: 0.42;
-    }
-    50% {
-      stroke-opacity: 0.85;
-    }
-  }
-
-  @keyframes brook-node-pulse {
-    0%, 100% {
-      transform: scale(1);
-      opacity: 0.92;
-    }
-    50% {
-      transform: scale(1.22);
-      opacity: 1;
-    }
-  }
-
-  .brook-stream-draw {
-    stroke-dasharray: 1;
-    stroke-dashoffset: 1;
-    animation: brook-line-draw 1.2s var(--ease-out) var(--draw-delay, 0ms) forwards;
-  }
-
-  .brook-stream-draw.brook-stream-pulse {
-    animation:
-      brook-line-draw 1.2s var(--ease-out) var(--draw-delay, 0ms) forwards,
-      brook-line-pulse 10s var(--ease-out) var(--pulse-delay, 1200ms) infinite;
-  }
-
-  .brook-stream-paused {
-    animation-play-state: paused !important;
-  }
-
-  .brook-node {
-    transform-box: fill-box;
-    transform-origin: center;
-  }
-  .brook-node-pulse {
-    animation: brook-node-pulse 9s var(--ease-out) infinite;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .brook-stream-draw {
-      stroke-dashoffset: 0 !important;
-      animation: none !important;
-    }
-    .brook-stream-pulse,
-    .brook-node-pulse,
-    .reveal-item {
-      animation: none !important;
-    }
+    @apply border-t border-border;
   }
 }
+
+/* n8n chat styling harmonized with BROOK AI tokens */
+:root:root {
+  --chat--color--primary: hsl(var(--primary));
+  --chat--color-primary: hsl(var(--primary));
+  --chat--color--primary-shade-50: hsl(var(--primary));
+  --chat--color--primary--shade-100: hsl(var(--primary));
+  --chat--color--secondary: hsl(var(--primary));
+  --chat--color-secondary: hsl(var(--primary));
+  --chat--toggle--background: hsl(var(--foreground));
+  --chat--toggle--hover--background: hsl(var(--primary));
+  --chat--toggle--active--background: hsl(var(--primary));
+  --chat--header--background: #0A2229;
+  --chat--message--user--background: #144450; --chat--message--user--color: #fff;
+  --chat--toggle--color: hsl(var(--background));
+  --chat--border-radius: 24px;
+  --chat--toggle--size: 48px;
+  --chat--window--width: min(390px, calc(100vw - 32px));
+  --chat--font-family: 'Bricolage Grotesque Variable', 'Noto Sans Ethiopic', system-ui, sans-serif;
+}
+
+/* Still Water */
+@layer base{:root{--background:180 14% 96%;--foreground:192 65% 11%;--card:0 0% 100%;--popover:0 0% 100%;--primary:192 65% 11%;--secondary:184 16% 92%;--muted:184 16% 92%;--accent:184 16% 92%;--border:186 16% 86%;--input:186 16% 86%;--ring:188 100% 38%;--flow:188 100% 38%;--card-foreground:192 65% 11%;--popover-foreground:192 65% 11%;--primary-foreground:190 30% 99%;--secondary-foreground:192 65% 11%;--accent-foreground:192 65% 11%;--muted-foreground:192 14% 37%;--radius:.875rem}.dark{--background:193 62% 7%;--foreground:180 20% 94%;--card:193 50% 10%;--popover:193 50% 10%;--primary:184 100% 58%;--secondary:193 40% 14%;--muted:193 40% 14%;--accent:193 40% 14%;--border:192 35% 18%;--input:192 35% 18%;--ring:184 100% 58%;--flow:184 100% 58%;--card-foreground:180 20% 94%;--popover-foreground:180 20% 94%;--primary-foreground:192 65% 11%;--secondary-foreground:180 20% 94%;--accent-foreground:180 20% 94%;--muted-foreground:188 16% 66%;--radius:.875rem}}
+.bg-grid-pattern{background-image:none}
+.studio-card{border-radius:1.75rem;box-shadow:none}
+.display-xl{font-size:clamp(2.6rem,6.4vw,5.25rem);line-height:1.02;font-weight:350;letter-spacing:-.04em}
+.display-lg{font-weight:400;letter-spacing:-.03em}
+:lang(am) :is(h1,h2,h3),h1:lang(am),.display-xl:lang(am),.display-lg:lang(am){letter-spacing:0;line-height:1.28;font-weight:500}
+.display-xl:lang(am){font-size:clamp(2.2rem,5.2vw,4.25rem)}
+@keyframes rise{from{transform:translateY(105%)}}
+@keyframes ripple{from{transform:scale(1);opacity:.8}to{transform:scale(2.6);opacity:0}}
+.rise{display:inline-block;animation:rise .9s cubic-bezier(.22,1,.36,1) both}
+.ripple{animation:ripple 1.4s ease-out both}
+@media (prefers-reduced-motion:reduce){.rise,.ripple{animation:none}.ripple{opacity:0}}
+.panel{--card:192 55% 9%;--foreground:180 20% 94%;--card-foreground:180 20% 94%;--muted-foreground:188 16% 68%;--border:192 30% 20%;--primary:184 100% 58%;--primary-foreground:192 65% 11%;color:hsl(var(--foreground))}
+@keyframes progress{from{transform:scaleX(0)}}.progress{transform-origin:left;animation:progress 7s linear both}

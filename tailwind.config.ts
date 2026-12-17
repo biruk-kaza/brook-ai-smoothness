@@ -15,19 +15,11 @@ export default {
     },
     extend: {
       fontFamily: {
-        sans: ['Inter', '"Noto Sans Ethiopic"', '"Inter Fallback"', 'system-ui', 'sans-serif'],
-        serif: ['Newsreader', '"Noto Serif Ethiopic"', '"Newsreader Fallback"', 'Georgia', 'serif'],
+        sans: ['"Bricolage Grotesque Variable"', '"Noto Sans Ethiopic"', 'system-ui', '-apple-system', 'sans-serif'],
+        serif: ['"Bricolage Grotesque Variable"', '"Noto Sans Ethiopic"', 'system-ui', 'sans-serif'],
+        mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
       },
       colors: {
-        paper: "var(--paper)",
-        "paper-2": "var(--paper-2)",
-        ink: "var(--ink)",
-        "ink-2": "var(--ink-2)",
-        "ink-3": "var(--ink-3)",
-        forest: "var(--forest)",
-        "forest-deep": "var(--forest-deep)",
-        moss: "var(--moss)",
-        hairline: "var(--hairline)",
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",
@@ -74,14 +66,8 @@ export default {
       },
       borderRadius: {
         lg: "var(--radius)",
-        md: "var(--radius)",
-        sm: "0px",
-      },
-      boxShadow: {
-        popover: "var(--shadow-popover)",
-      },
-      transitionTimingFunction: {
-        brook: "cubic-bezier(0.22, 1, 0.36, 1)",
+        md: "calc(var(--radius) - 2px)",
+        sm: "calc(var(--radius) - 4px)",
       },
       keyframes: {
         "accordion-down": {
@@ -94,8 +80,8 @@ export default {
         },
       },
       animation: {
-        "accordion-down": "accordion-down 0.2s cubic-bezier(0.22, 1, 0.36, 1)",
-        "accordion-up": "accordion-up 0.2s cubic-bezier(0.22, 1, 0.36, 1)",
+        "accordion-down": "accordion-down 0.2s ease-out",
+        "accordion-up": "accordion-up 0.2s ease-out",
       },
     },
   },

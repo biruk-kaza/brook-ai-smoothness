@@ -14,10 +14,7 @@ const PrivacyPolicy = () => {
       en: "How we collect, use, and protect your information at BROOK AI.",
       am: "በብሩክ AI መረጃዎን እንዴት እንደምንሰበስብ፣ እንደምንጠቀም እና እንደምንጠብቅ።",
     },
-    lastUpdated: {
-      en: "Last updated: December 22, 2024",
-      am: "ለመጨረሻ ጊዜ የተሻሻለው፡ ታህሳስ 13 ቀን 2017 ዓ.ም",
-    },
+    lastUpdated: { en: "Last updated: December 22, 2024", am: "ለመጨረሻ ጊዜ የተሻሻለው፡ ታህሳስ 13 ቀን 2017 ዓ.ም" },
   };
 
   const sections = [
@@ -68,19 +65,19 @@ const PrivacyPolicy = () => {
   const t = (obj: { en: string; am: string }) => obj[language] || obj.en;
 
   return (
-    <div className="min-h-screen bg-[var(--paper)]">
+    <div className="min-h-screen bg-background">
       <Navbar />
-      <main id="main-content">
-        <SubPageHero title={t(content.title)} description={t(content.subtitle)} />
+      <main>
+        <SubPageHero badge="Legal" title={t(content.title)} description={t(content.subtitle)} />
 
-        <section className="section-padding border-t border-[var(--hairline)]">
-          <div className="container-custom grid gap-10 md:grid-cols-12 md:gap-8">
-            <p className="text-sm text-[var(--ink-2)] md:col-span-3">{t(content.lastUpdated)}</p>
-            <div className="rule-list max-w-[62ch] border-y border-[var(--hairline)] md:col-span-8 md:col-start-5">
+        <section className="section-padding">
+          <div className="container-custom grid gap-10 md:grid-cols-12">
+            <p className="text-xs font-medium text-muted-foreground md:col-span-3">{t(content.lastUpdated)}</p>
+            <div className="space-y-6 md:col-span-8 md:col-start-5">
               {sections.map((section) => (
-                <section key={section.title.en} className="space-y-3 py-8">
+                <section key={section.title.en} className="studio-card p-6 space-y-2.5">
                   <h2 className="display-md">{t(section.title)}</h2>
-                  <p className="text-[var(--ink-2)]">{t(section.content)}</p>
+                  <p className="text-sm leading-relaxed text-muted-foreground">{t(section.content)}</p>
                 </section>
               ))}
             </div>
