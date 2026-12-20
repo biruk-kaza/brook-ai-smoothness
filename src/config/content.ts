@@ -139,171 +139,37 @@ export const services = [
   },
 ];
 
-export const pricingPlans = [
-  {
-    id: "starter",
-    name: { en: "Starter", am: "ጀማሪ" },
-    price: "15,000",
-    currency: "ETB",
-    period: { en: "/month", am: "/ወር" },
-    description: {
-      en: "Perfect for small businesses starting their AI journey",
-      am: "የAI ጉዞቸውን ለሚጀምሩ አነስተኛ ንግዶች ተስማሚ",
-    },
-    features: {
-      en: [
-        "Basic AI Consultation",
-        "1 Automation Workflow",
-        "Email Support",
-        "Monthly Reports",
-        "Basic Analytics",
-      ],
-      am: [
-        "መሰረታዊ የAI ምክክር",
-        "1 አውቶሜሽን ስራ ፍሰት",
-        "የኢሜይል ድጋፍ",
-        "ወርሃዊ ሪፖርቶች",
-        "መሰረታዊ ትንተና",
-      ],
-    },
-    highlighted: false,
-  },
-  {
-    id: "professional",
-    name: { en: "Professional", am: "ፕሮፌሽናል" },
-    price: "45,000",
-    currency: "ETB",
-    period: { en: "/month", am: "/ወር" },
-    description: {
-      en: "Ideal for growing businesses ready to scale",
-      am: "ለማደግ ዝግጁ ለሆኑ ንግዶች ተስማሚ",
-    },
-    features: {
-      en: [
-        "Advanced AI Strategy",
-        "5 Automation Workflows",
-        "Priority Support",
-        "Weekly Reports",
-        "Advanced Analytics",
-        "Custom Integrations",
-        "Dedicated Account Manager",
-      ],
-      am: [
-        "የላቀ የAI ስትራቴጂ",
-        "5 አውቶሜሽን ስራ ፍሰቶች",
-        "ቅድሚያ የሚሰጠው ድጋፍ",
-        "ሳምንታዊ ሪፖርቶች",
-        "የላቀ ትንተና",
-        "ብጁ ውህደቶች",
-        "የተለየ የመለያ አስተዳዳሪ",
-      ],
-    },
-    highlighted: true,
-  },
-  {
-    id: "enterprise",
-    name: { en: "Enterprise", am: "ኢንተርፕራይዝ" },
-    price: "Custom",
-    currency: "",
-    period: { en: "", am: "" },
-    description: {
-      en: "Tailored solutions for large organizations",
-      am: "ለትላልቅ ድርጅቶች የተበጁ መፍትሄዎች",
-    },
-    features: {
-      en: [
-        "Full AI Transformation",
-        "Unlimited Workflows",
-        "24/7 Premium Support",
-        "Real-time Dashboards",
-        "Custom AI Models",
-        "On-premise Deployment",
-        "Dedicated Team",
-        "SLA Guarantee",
-      ],
-      am: [
-        "ሙሉ የAI ለውጥ",
-        "ያልተገደበ ስራ ፍሰቶች",
-        "24/7 ፕሪሚየም ድጋፍ",
-        "ቅጽበታዊ ዳሽቦርዶች",
-        "ብጁ AI ሞዴሎች",
-        "በቦታው ላይ ማሰማራት",
-        "የተለየ ቡድን",
-        "SLA ዋስትና",
-      ],
-    },
-    highlighted: false,
-  },
-];
+// Prices are real commercial commitments, so there is deliberately no built-in placeholder pricing.
+// Add plans in /admin → Pricing. Until then the site says to contact BROOK AI for a quote.
+export const pricingPlans: {
+  id: string;
+  name: { en: string; am: string };
+  price: string;
+  currency: string;
+  period: { en: string; am: string };
+  description: { en: string; am: string };
+  features: { en: string[]; am: string[] };
+  highlighted: boolean;
+}[] = [];
 
-export const testimonials = [
-  {
-    id: 1,
-    name: "Abebe Kebede",
-    role: { en: "CEO, TechEthiopia", am: "ዋና ስራ አስፈጻሚ፣ ቴክኢትዮጵያ" },
-    image: "/placeholder.svg",
-    content: {
-      en: "BROOK AI transformed our customer service with their intelligent automation solutions. We've seen a 40% reduction in response time and our customers love it!",
-      am: "ብሩክ AI በብልህ አውቶሜሽን መፍትሄአቸው የደንበኛ አገልግሎታችንን ቀይሯል። በምላሽ ጊዜ 40% ቅናሽ አይተናል እና ደንበኞቻችን ይወዱታል!",
-    },
-    rating: 5,
-  },
-  {
-    id: 2,
-    name: "Sara Tesfaye",
-    role: { en: "Operations Director, AddisBank", am: "የስራ ዳይሬክተር፣ አዲስ ባንክ" },
-    image: "/placeholder.svg",
-    content: {
-      en: "The automation solutions implemented by BROOK AI have revolutionized our back-office operations. Highly recommended for any business looking to modernize.",
-      am: "በብሩክ AI የተተገበሩ የአውቶሜሽን መፍትሄዎች የድጋፍ ቢሮ ስራችንን አብዮት አድርገዋል። ለማዘመን ለሚፈልግ ማንኛውም ንግድ በጣም የሚመከር።",
-    },
-    rating: 5,
-  },
-  {
-    id: 3,
-    name: "Daniel Hailu",
-    role: { en: "Founder, EthioLogistics", am: "መስራች፣ ኢትዮሎጂስቲክስ" },
-    image: "/placeholder.svg",
-    content: {
-      en: "Working with BROOK AI was a game-changer. Their web development team built us a platform that handles our entire supply chain seamlessly.",
-      am: "ከብሩክ AI ጋር መስራት ለውጥ አምጪ ነበር። የድር ልማት ቡድናቸው መላውን የአቅርቦት ሰንሰለት በተቀላጠፈ ሁኔታ የሚያስተናግድ መድረክ ገንብቶልናል።",
-    },
-    rating: 5,
-  },
-];
+// Testimonials must come from real clients: add them in /admin → Testimonials.
+export const testimonials: {
+  id: number;
+  name: string;
+  role: { en: string; am: string };
+  image: string;
+  content: { en: string; am: string };
+  rating: number;
+}[] = [];
 
-export const teamMembers = [
-  {
-    id: 1,
-    name: "Biruk Kidane",
-    role: { en: "Founder & CEO", am: "መስራች እና ዋና ስራ አስፈጻሚ" },
-    image: "/placeholder.svg",
-    bio: {
-      en: "Visionary leader with 10+ years in AI and technology innovation.",
-      am: "ከ10+ አመት በላይ በAI እና በቴክኖሎጂ ፈጠራ ያለው ራዕይ ያለው መሪ።",
-    },
-  },
-  {
-    id: 2,
-    name: "Hana Mekonnen",
-    role: { en: "Head of AI Solutions", am: "የAI መፍትሄዎች ኃላፊ" },
-    image: "/placeholder.svg",
-    bio: {
-      en: "Expert in machine learning and enterprise AI implementation.",
-      am: "በማሽን ትምህርት እና በድርጅት AI ትግበራ ባለሙያ።",
-    },
-  },
-  {
-    id: 3,
-    name: "Yonas Tadesse",
-    role: { en: "Lead Developer", am: "ዋና ገንቢ" },
-    image: "/placeholder.svg",
-    bio: {
-      en: "Full-stack expert building scalable, modern web applications.",
-      am: "ሊለኩ የሚችሉ ዘመናዊ የድር አፕሊኬሽኖችን የሚገነባ ሙሉ-ስታክ ባለሙያ።",
-    },
-  },
-];
+// Team members are added in /admin → About & team.
+export const teamMembers: {
+  id: number;
+  name: string;
+  role: { en: string; am: string };
+  image: string;
+  bio: { en: string; am: string };
+}[] = [];
 
 export const contactInfo = {
   location: {
@@ -348,12 +214,6 @@ export const aboutContent = {
       am: "ኢትዮጵያን በአፍሪካ ለAI ፈጠራ እንደ ቀዳሚ ማዕከል የሚያስቀምጥ እና በቴክ የነቁ አዳዲስ ንግዶችን የሚያሳድግ ማበረታቻ መሆን።",
     },
   },
-  stats: [
-    { value: "50+", label: { en: "Projects Delivered", am: "የተጠናቀቁ ፕሮጀክቶች" } },
-    { value: "30+", label: { en: "Happy Clients", am: "ደስተኛ ደንበኞች" } },
-    { value: "95%", label: { en: "Client Retention", am: "የደንበኛ ማቆየት" } },
-    { value: "3+", label: { en: "Years Experience", am: "ዓመታት ልምድ" } },
-  ],
 };
 
 // UI Strings for buttons, labels, etc.

@@ -398,16 +398,15 @@ export const usePricingPlans = () => {
           return mapStaticPricingPlans();
         }
 
-        if (!data || data.length === 0) {
-          return mapStaticPricingPlans();
-        }
-        return data as PricingPlan[];
+        // An empty table is a real answer: deleting every plan in the admin must stay deleted.
+        return (data ?? []) as PricingPlan[];
       } catch (e) {
         console.warn("Exception fetching pricing, using fallback", e);
         return mapStaticPricingPlans();
       }
     },
-    placeholderData: mapStaticPricingPlans(),
+    // With a database, show the loading skeleton rather than a flash of wrong data.
+    placeholderData: isSupabaseConfigured ? undefined : mapStaticPricingPlans(),
     staleTime: 1000 * 60,
   });
 };
@@ -585,7 +584,7 @@ export const useServiceItems = () => {
           .select('*')
           .order('sort_order', { ascending: true });
 
-        if (error || !data || data.length === 0) {
+        if (error || !data) {
           return mapStaticServiceItems();
         }
         return data as unknown as ServiceItem[];
@@ -713,7 +712,7 @@ export const useTeamMembers = () => {
           .select('*')
           .order('sort_order', { ascending: true });
 
-        if (error || !data || data.length === 0) {
+        if (error || !data) {
           return mapStaticTeamMembers();
         }
         return data as unknown as TeamMember[];

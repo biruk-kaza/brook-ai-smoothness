@@ -2,7 +2,8 @@ import React from 'react';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { useLanguage } from '@/contexts/LanguageContext';
-import { contactInfo, uiStrings } from '@/config/content';
+import { contactInfo } from '@/config/content';
+import { useCopy, whatsappLink } from '@/hooks/useSiteCopy';
 import { ContactForm } from '@/components/ContactForm';
 import { useContactInfo } from '@/hooks/useSiteContent';
 import { SubPageHero } from '@/components/sections/SubPageHero';
@@ -10,6 +11,7 @@ import { Mail, Phone, MapPin, Clock, MessageCircle } from 'lucide-react';
 
 const Contact: React.FC = () => {
   const { t } = useLanguage();
+  const { c, plain } = useCopy();
   const { data: dynamicContactInfo } = useContactInfo();
 
   const info = dynamicContactInfo
@@ -25,7 +27,7 @@ const Contact: React.FC = () => {
   const details = [
     { icon: Mail, label: { en: 'Email', am: 'ኢሜይል' }, value: info.email, href: `mailto:${info.email}` },
     { icon: Phone, label: { en: 'Phone', am: 'ስልክ' }, value: info.phone, href: `tel:${info.phone.replace(/\s/g, '')}` },
-    { icon: MessageCircle, label: { en: 'WhatsApp', am: 'ዋትስአፕ' }, value: '+251 9 49977197', href: 'https://wa.me/251949977197' },
+    { icon: MessageCircle, label: { en: 'WhatsApp', am: 'ዋትስአፕ' }, value: plain('site.whatsapp'), href: whatsappLink(plain('site.whatsapp')) },
     { icon: MapPin, label: { en: 'Office', am: 'ቢሮ' }, value: `${t(info.address)}, ${t(info.location)}` },
     { icon: Clock, label: { en: 'Hours', am: 'የስራ ሰዓት' }, value: t(info.hours) },
   ];
@@ -35,11 +37,8 @@ const Contact: React.FC = () => {
       <Navbar />
       <main>
         <SubPageHero
-          title={t(uiStrings.getInTouch)}
-          description={t({
-            en: 'Describe your workflow, product idea, or bottleneck. We reply with clear questions or a scoped proposal.',
-            am: 'የስራ ፍሰትዎን፣ የምርት ሃሳብዎን ወይም ችግርዎን ይግለጹ። በግልጽ ጥያቄ ወይም በዝርዝር ሃሳብ እንመልስልዎታለን።',
-          })}
+          title={c('ui.getInTouch')}
+          description={c('contact.description')}
         />
 
         <section className="section-padding">

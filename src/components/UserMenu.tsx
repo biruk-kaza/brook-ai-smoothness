@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { User, LogOut, LayoutDashboard, Settings } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
+import { useIsAdmin } from '@/hooks/useIsAdmin';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -14,6 +15,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 
 export const UserMenu = () => {
   const { user, signOut } = useAuth();
+  const { isAdmin } = useIsAdmin();
 
   if (!user) return null;
 
@@ -57,7 +59,7 @@ export const UserMenu = () => {
           </div>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
-        {['birukkida825@gmail.com', 'kidanebiruk33@gmail.com'].includes(userEmail) && (
+        {isAdmin && (
           <DropdownMenuItem asChild className="cursor-pointer">
             <Link to="/admin" className="flex items-center gap-2">
               <LayoutDashboard className="h-4 w-4" />

@@ -6,11 +6,11 @@ import { Button } from '@/components/ui/button';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useTheme } from '@/contexts/ThemeContext';
 import { useAuth } from '@/contexts/AuthContext';
+import { useIsAdmin } from '@/hooks/useIsAdmin';
+import { useCopy } from '@/hooks/useSiteCopy';
 import { navigation, siteConfig } from '@/config/content';
 import { UserMenu } from '@/components/UserMenu';
 import { BrandMark } from '@/components/BrandMark';
-
-const ADMIN_EMAILS = ['birukkida825@gmail.com', 'kidanebiruk33@gmail.com'];
 
 export const Navbar = forwardRef<HTMLElement>((_, ref) => {
   const [isOpen, setIsOpen] = useState(false);
@@ -18,6 +18,8 @@ export const Navbar = forwardRef<HTMLElement>((_, ref) => {
   const { language, toggleLanguage, t } = useLanguage();
   const { theme, toggleTheme } = useTheme();
   const { user, signOut } = useAuth();
+  const { isAdmin } = useIsAdmin();
+  const { c } = useCopy();
   const location = useLocation();
 
   useEffect(() => {
@@ -108,13 +110,13 @@ export const Navbar = forwardRef<HTMLElement>((_, ref) => {
               to="/sign-in"
               className="rounded-full px-3 py-1.5 text-[13.5px] font-medium text-muted-foreground transition-colors hover:text-foreground"
             >
-              {t({ en: 'Sign in', am: 'ይግቡ' })}
+              {c('site.nav_signin')}
             </Link>
           )}
 
           <Button asChild size="sm">
             <Link to="/contact">
-              {t({ en: 'Start a project', am: 'ፕሮጀክት ይጀምሩ' })}
+              {c('site.nav_cta')}
             </Link>
           </Button>
         </div>
@@ -180,7 +182,7 @@ export const Navbar = forwardRef<HTMLElement>((_, ref) => {
           <div className="mt-6 border-t border-border pt-6 flex flex-col gap-3">
             {user ? (
               <>
-                {ADMIN_EMAILS.includes(user.email || '') && (
+                {isAdmin && (
                   <Button asChild variant="outline" size="lg">
                     <Link to="/admin">Dashboard</Link>
                   </Button>
@@ -192,10 +194,10 @@ export const Navbar = forwardRef<HTMLElement>((_, ref) => {
             ) : (
               <>
                 <Button asChild size="lg">
-                  <Link to="/contact">{t({ en: 'Start a project', am: 'ፕሮጀክት ይጀምሩ' })}</Link>
+                  <Link to="/contact">{c('site.nav_cta')}</Link>
                 </Button>
                 <Button asChild variant="outline" size="lg">
-                  <Link to="/sign-in">{t({ en: 'Sign in', am: 'ይግቡ' })}</Link>
+                  <Link to="/sign-in">{c('site.nav_signin')}</Link>
                 </Button>
               </>
             )}

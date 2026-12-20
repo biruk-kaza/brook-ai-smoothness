@@ -7,8 +7,11 @@ import { ServicesSection } from '@/components/sections/ServicesSection';
 import { PricingSection } from '@/components/sections/PricingSection';
 import { TestimonialsSection } from '@/components/sections/TestimonialsSection';
 import { CTASection } from '@/components/sections/CTASection';
+import { usePageMeta } from '@/hooks/usePageMeta';
 
-const Index: React.FC = () => (
+const Index: React.FC = () => {
+  usePageMeta();
+  return (
   <div className="min-h-screen bg-background">
     <Navbar />
     <main>
@@ -21,6 +24,7 @@ const Index: React.FC = () => (
     </main>
     <Footer />
   </div>
-);
+  );
+};
 
 export default Index;

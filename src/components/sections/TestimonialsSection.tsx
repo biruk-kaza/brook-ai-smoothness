@@ -1,6 +1,6 @@
 import React from 'react';
 import { useLanguage } from '@/contexts/LanguageContext';
-import { uiStrings } from '@/config/content';
+import { useCopy } from '@/hooks/useSiteCopy';
 import { useTestimonials } from '@/hooks/useSiteContent';
 
 interface Props {
@@ -9,7 +9,8 @@ interface Props {
 }
 
 export const TestimonialsSection: React.FC<Props> = ({ showHeading = true, hideWhenEmpty = false }) => {
-  const { t, language } = useLanguage();
+  const { language } = useLanguage();
+  const { c } = useCopy();
   const { data: testimonials, isLoading } = useTestimonials();
 
 
@@ -27,7 +28,7 @@ export const TestimonialsSection: React.FC<Props> = ({ showHeading = true, hideW
           <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <div>
               <h2 id="testimonials-heading" className="display-lg">
-                {t(uiStrings.testimonials)}
+                {c('ui.testimonials')}
               </h2>
             </div>
           </div>
@@ -83,7 +84,7 @@ export const TestimonialsSection: React.FC<Props> = ({ showHeading = true, hideW
             })}
           </div>
         ) : (
-          <p className="lede mt-8">{t({ en: 'Client stories are coming soon.', am: 'የደንበኞች ታሪክ በቅርቡ ይቀርባል።' })}</p>
+          <p className="lede mt-8">{c('testimonials.empty')}</p>
         )}
       </div>
     </section>

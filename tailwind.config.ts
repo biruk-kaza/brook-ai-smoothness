@@ -21,6 +21,8 @@ export default {
       },
       colors: {
         border: "hsl(var(--border))",
+        ink: { DEFAULT: "hsl(var(--ink))", soft: "hsl(var(--ink-soft))", foreground: "hsl(var(--ink-foreground))" },
+        flow: { DEFAULT: "hsl(var(--flow))", ink: "hsl(var(--flow-ink))" },
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",
         background: "hsl(var(--background))",

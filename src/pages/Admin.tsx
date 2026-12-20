@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Lock, LogOut, Users, Phone, CreditCard, Plus, Trash2, Save, Home, Briefcase, Info, Star } from 'lucide-react';
+import { Lock, LogOut, Users, Phone, CreditCard, Plus, Trash2, Save, Home, Briefcase, Info, Star, Type, ExternalLink, AlertTriangle } from 'lucide-react';
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -10,6 +10,11 @@ import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext';
+import { useIsAdmin } from '@/hooks/useIsAdmin';
+import { ContentEditor } from '@/pages/admin/ContentEditor';
+import { ImageField } from '@/pages/admin/ImageField';
+import { SERVICE_ICONS, SERVICE_ICON_NAMES } from '@/lib/serviceIcons';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import {
   useTestimonials,
   useUpdateTestimonial,
@@ -75,30 +80,22 @@ const AdminLogin: React.FC = () => {
   };
 
   if (session) {
-    const allowedEmails = ['birukkida825@gmail.com', 'kidanebiruk33@gmail.com'];
-    if (!session.user.email || !allowedEmails.includes(session.user.email)) {
-      return (
-        <div className="min-h-screen bg-background flex items-center justify-center p-4">
-          <Card className="w-full max-w-md">
-            <CardHeader className="text-center">
-              <LogOut className="w-12 h-12 text-destructive mx-auto mb-4" />
-              <CardTitle className="text-destructive">Access Denied</CardTitle>
-            </CardHeader>
-            <CardContent className="text-center space-y-4">
-              <p>You are logged in as {session.user.email}, but this account does not have admin privileges.</p>
-              <Button
-                variant="outline"
-                onClick={() => supabase.auth.signOut()}
-                className="w-full"
-              >
-                Sign Out
-              </Button>
-            </CardContent>
-          </Card>
-        </div>
-      );
-    }
-    return null; // Should verify email in parent component
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center p-4">
+        <Card className="w-full max-w-md">
+          <CardHeader className="text-center">
+            <LogOut className="w-12 h-12 text-destructive mx-auto mb-4" />
+            <CardTitle className="text-destructive">Access denied</CardTitle>
+          </CardHeader>
+          <CardContent className="text-center space-y-4">
+            <p>You are signed in as {session.user.email}, but this account is not an admin.</p>
+            <Button variant="outline" onClick={() => supabase.auth.signOut()} className="w-full">
+              Sign out
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
   }
 
   return (
@@ -594,23 +591,6 @@ const HomeTab: React.FC = () => {
         <CardContent className="pt-6 space-y-4">
           <div className="grid md:grid-cols-2 gap-4">
             <div>
-              <Label>Badge Text (English)</Label>
-              <Input
-                value={formData.badge_en || ''}
-                onChange={(e) => setFormData({ ...formData, badge_en: e.target.value })}
-              />
-            </div>
-            <div>
-              <Label>Badge Text (Amharic)</Label>
-              <Input
-                value={formData.badge_am || ''}
-                onChange={(e) => setFormData({ ...formData, badge_am: e.target.value })}
-              />
-            </div>
-          </div>
-
-          <div className="grid md:grid-cols-2 gap-4">
-            <div>
               <Label>Title (English)</Label>
               <Input
                 value={formData.title_en || ''}
@@ -628,14 +608,14 @@ const HomeTab: React.FC = () => {
 
           <div className="grid md:grid-cols-2 gap-4">
             <div>
-              <Label>Highlight Text (English)</Label>
+              <Label>Title, continued (English, optional)</Label>
               <Input
                 value={formData.highlight_en || ''}
                 onChange={(e) => setFormData({ ...formData, highlight_en: e.target.value })}
               />
             </div>
             <div>
-              <Label>Highlight Text (Amharic)</Label>
+              <Label>Title, continued (Amharic, optional)</Label>
               <Input
                 value={formData.highlight_am || ''}
                 onChange={(e) => setFormData({ ...formData, highlight_am: e.target.value })}
@@ -831,11 +811,20 @@ const ServicesTab: React.FC = () => {
                   />
                 </div>
                 <div>
-                  <Label>Icon Name (Lucide)</Label>
-                  <Input
-                    value={serviceForm.icon || ''}
-                    onChange={(e) => setServiceForm({ ...serviceForm, icon: e.target.value })}
-                  />
+                  <Label>Icon</Label>
+                  <Select value={serviceForm.icon || ''} onValueChange={(icon) => setServiceForm({ ...serviceForm, icon })}>
+                    <SelectTrigger><SelectValue placeholder="Choose an icon" /></SelectTrigger>
+                    <SelectContent>
+                      {SERVICE_ICON_NAMES.map((name) => {
+                        const Icon = SERVICE_ICONS[name];
+                        return (
+                          <SelectItem key={name} value={name}>
+                            <span className="flex items-center gap-2"><Icon className="size-4" /> {name}</span>
+                          </SelectItem>
+                        );
+                      })}
+                    </SelectContent>
+                  </Select>
                 </div>
               </div>
               <div className="grid md:grid-cols-2 gap-4">
@@ -1120,10 +1109,10 @@ const AboutTab: React.FC = () => {
                   />
                 </div>
                 <div>
-                  <Label>Image URL</Label>
-                  <Input
-                    value={memberForm.image_url || ''}
-                    onChange={(e) => setMemberForm({ ...memberForm, image_url: e.target.value })}
+                  <Label>Photo</Label>
+                  <ImageField
+                    value={memberForm.image_url === '/placeholder.svg' ? '' : memberForm.image_url || ''}
+                    onChange={(url) => setMemberForm({ ...memberForm, image_url: url })}
                   />
                 </div>
               </div>
@@ -1196,75 +1185,72 @@ const AboutTab: React.FC = () => {
   );
 };
 
+const NAV = [
+  { value: 'home', label: 'Home', icon: Home },
+  { value: 'services', label: 'Services', icon: Briefcase },
+  { value: 'about', label: 'About & team', icon: Info },
+  { value: 'pricing', label: 'Pricing', icon: CreditCard },
+  { value: 'testimonials', label: 'Testimonials', icon: Users },
+  { value: 'contact', label: 'Contact info', icon: Phone },
+  { value: 'text', label: 'Page text', icon: Type },
+] as const;
+
 const Admin: React.FC = () => {
-  const { session, loading, signOut } = useAuth();
+  const { session, signOut } = useAuth();
+  const { isAdmin, isDbAdmin, loading } = useIsAdmin();
 
   if (loading) {
-    return <div className="min-h-screen flex items-center justify-center">Loading...</div>;
+    return <div className="min-h-screen flex items-center justify-center text-muted-foreground">Loading…</div>;
   }
 
-  if (!session) {
-    return <AdminLogin />;
-  }
-
-  // Double check email here as well for safety
-  const allowedEmails = ['birukkida825@gmail.com', 'kidanebiruk33@gmail.com'];
-  if (!session.user.email || !allowedEmails.includes(session.user.email)) {
+  if (!session || !isAdmin) {
     return <AdminLogin />;
   }
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="border-b border-border">
-        <div className="container mx-auto px-4 py-4 flex justify-between items-center">
-          <h1 className="text-2xl font-bold text-foreground">BROOK AI Admin</h1>
-          <Button variant="outline" onClick={() => signOut()}>
-            <LogOut className="w-4 h-4 mr-2" /> Logout
-          </Button>
+      <header className="sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur">
+        <div className="container mx-auto flex items-center justify-between gap-3 px-4 py-3">
+          <h1 className="text-lg font-semibold text-foreground">BROOK AI Admin</h1>
+          <div className="flex items-center gap-2">
+            <Button asChild variant="ghost" size="sm">
+              <a href="/" target="_blank" rel="noreferrer"><ExternalLink className="mr-2 h-4 w-4" /> View site</a>
+            </Button>
+            <Button variant="outline" size="sm" onClick={() => signOut()}>
+              <LogOut className="mr-2 h-4 w-4" /> Sign out
+            </Button>
+          </div>
         </div>
       </header>
 
-      <main className="container mx-auto px-4 py-8">
-        <Tabs defaultValue="home">
-          <TabsList className="mb-8 flex flex-wrap h-auto gap-2">
-            <TabsTrigger value="home" className="flex items-center gap-2">
-              <Home className="w-4 h-4" /> Home
-            </TabsTrigger>
-            <TabsTrigger value="services" className="flex items-center gap-2">
-              <Briefcase className="w-4 h-4" /> Services
-            </TabsTrigger>
-            <TabsTrigger value="about" className="flex items-center gap-2">
-              <Info className="w-4 h-4" /> About
-            </TabsTrigger>
-            <TabsTrigger value="testimonials" className="flex items-center gap-2">
-              <Users className="w-4 h-4" /> Testimonials
-            </TabsTrigger>
-            <TabsTrigger value="contact" className="flex items-center gap-2">
-              <Phone className="w-4 h-4" /> Contact Info
-            </TabsTrigger>
-            <TabsTrigger value="pricing" className="flex items-center gap-2">
-              <CreditCard className="w-4 h-4" /> Pricing
-            </TabsTrigger>
+      <main className="container mx-auto px-4 py-6 md:py-8">
+        {!isDbAdmin && (
+          <div role="alert" className="mb-6 flex items-start gap-3 rounded-xl border border-destructive/40 bg-destructive/5 p-4 text-sm">
+            <AlertTriangle className="mt-0.5 size-4 shrink-0 text-destructive" />
+            <p>
+              You can see the admin, but the database does not know this account as an admin yet, so saving will fail. Run <code className="rounded bg-muted px-1">supabase-editable-content.sql</code> in the Supabase SQL editor (the last lines add your admin role).
+            </p>
+          </div>
+        )}
+
+        <Tabs defaultValue="home" orientation="vertical" className="grid gap-6 md:grid-cols-[200px_minmax(0,1fr)] md:gap-10">
+          <TabsList className="flex h-auto w-full flex-row gap-1 self-start overflow-x-auto bg-transparent p-0 md:sticky md:top-24 md:flex-col md:items-stretch md:overflow-visible">
+            {NAV.map(({ value, label, icon: Icon }) => (
+              <TabsTrigger key={value} value={value} className="shrink-0 justify-start gap-2.5 rounded-lg px-3 py-2.5 data-[state=active]:bg-secondary data-[state=active]:shadow-none">
+                <Icon className="h-4 w-4" /> {label}
+              </TabsTrigger>
+            ))}
           </TabsList>
 
-          <TabsContent value="home">
-            <HomeTab />
-          </TabsContent>
-          <TabsContent value="services">
-            <ServicesTab />
-          </TabsContent>
-          <TabsContent value="about">
-            <AboutTab />
-          </TabsContent>
-          <TabsContent value="testimonials">
-            <TestimonialsTab />
-          </TabsContent>
-          <TabsContent value="contact">
-            <ContactInfoTab />
-          </TabsContent>
-          <TabsContent value="pricing">
-            <PricingTab />
-          </TabsContent>
+          <div className="min-w-0">
+            <TabsContent value="home" className="mt-0"><HomeTab /></TabsContent>
+            <TabsContent value="services" className="mt-0"><ServicesTab /></TabsContent>
+            <TabsContent value="about" className="mt-0"><AboutTab /></TabsContent>
+            <TabsContent value="pricing" className="mt-0"><PricingTab /></TabsContent>
+            <TabsContent value="testimonials" className="mt-0"><TestimonialsTab /></TabsContent>
+            <TabsContent value="contact" className="mt-0"><ContactInfoTab /></TabsContent>
+            <TabsContent value="text" className="mt-0"><ContentEditor /></TabsContent>
+          </div>
         </Tabs>
       </main>
     </div>

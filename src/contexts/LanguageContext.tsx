@@ -13,9 +13,22 @@ interface LanguageContextType {
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
 
 export const LanguageProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-  const [language, setLanguage] = useState<Language>('en');
+  const [language, setLanguage] = useState<Language>(() => {
+    try {
+      return localStorage.getItem('brook-lang') === 'am' ? 'am' : 'en';
+    } catch {
+      return 'en';
+    }
+  });
 
-  useLangEffect(() => { document.documentElement.lang = language; }, [language]);
+  useLangEffect(() => {
+    document.documentElement.lang = language;
+    try {
+      localStorage.setItem('brook-lang', language);
+    } catch {
+      /* private mode: the choice just won't be remembered */
+    }
+  }, [language]);
   const t = useCallback(
     (text: { en: string; am: string }) => text[language],
     [language]

@@ -4,7 +4,7 @@ import { ArrowRight, Check } from 'lucide-react';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { useLanguage } from '@/contexts/LanguageContext';
-import { uiStrings } from '@/config/content';
+import { useCopy } from '@/hooks/useSiteCopy';
 import { Glyph } from '@/components/sections/ServicesSection';
 import { CTASection } from '@/components/sections/CTASection';
 import { useServicesContent, useServiceItems } from '@/hooks/useSiteContent';
@@ -12,7 +12,8 @@ import { SubPageHero } from '@/components/sections/SubPageHero';
 import { Button } from '@/components/ui/button';
 
 const Services: React.FC = () => {
-  const { t, language } = useLanguage();
+  const { language } = useLanguage();
+  const { c } = useCopy();
   const { data: pageContent } = useServicesContent();
   const { data: serviceItems } = useServiceItems();
 
@@ -44,7 +45,7 @@ const Services: React.FC = () => {
                 >
                   <div className="md:col-span-6 md:sticky md:top-28 md:self-start">
                     <div className="inline-flex size-10 items-center justify-center rounded-lg bg-primary/10">
-                      <Glyph name={service.title_en} />
+                      <Glyph name={service.title_en} icon={service.icon} />
                     </div>
                     <h2 className="display-lg mt-5 !text-2xl md:!text-3xl">
                       {pick(service.title_en, service.title_am)}
@@ -54,7 +55,7 @@ const Services: React.FC = () => {
                     </p>
                     <Button asChild variant="outline" className="mt-6">
                       <Link to={`/services/${service.id}`}>
-                        {t(uiStrings.learnMore)}
+                        {c('ui.learnMore')}
                         <ArrowRight className="size-4" />
                       </Link>
                     </Button>
@@ -62,7 +63,7 @@ const Services: React.FC = () => {
 
                   <div className="md:col-span-5 md:col-start-8">
                     <h3 className="text-sm text-muted-foreground">
-                      {t(uiStrings.features)}
+                      {c('ui.features')}
                     </h3>
                     <ul className="mt-4 space-y-3">
                       {features?.map((feature, i) => (

@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { useCopy } from "@/hooks/useSiteCopy";
 import { toast } from "sonner";
 import { Loader2, ArrowRight } from "lucide-react";
 
@@ -22,6 +23,7 @@ type ContactValues = z.infer<typeof contactSchema>;
 export const ContactForm = () => {
   const [loading, setLoading] = useState(false);
   const { t } = useLanguage();
+  const { c } = useCopy();
 
   const {
     register,
@@ -40,10 +42,7 @@ export const ContactForm = () => {
 
       if (result.success) {
         toast.success(
-          t({
-            en: "Message sent. We will reply within one working day.",
-            am: "መልእክትዎ ተልኳል። በአንድ የስራ ቀን ውስጥ እንመልሳለን።",
-          })
+          c("form.success")
         );
         reset();
       } else {
@@ -102,7 +101,7 @@ export const ContactForm = () => {
         <Label htmlFor="subject">{t({ en: "Project or Subject", am: "ርዕሰ ጉዳይ" })}</Label>
         <Input
           id="subject"
-          placeholder={t({ en: "Workflow automation, web app, or advisory", am: "የስራ ፍሰት አውቶሜሽን፣ የድር መተግበሪያ ወይም ምክክር" })}
+          placeholder={c("form.subject_placeholder")}
           aria-invalid={!!errors.subject}
           aria-describedby={errors.subject ? errorId("subject") : undefined}
           {...register("subject")}
@@ -118,10 +117,7 @@ export const ContactForm = () => {
         <Label htmlFor="message">{t({ en: "Message", am: "መልእክት" })}</Label>
         <Textarea
           id="message"
-          placeholder={t({
-            en: "Tell us what you want to automate or build, your timeline, and any tools you currently use...",
-            am: "ምን ማሳለጥ ወይም መገንባት እንደሚፈልጉ፣ የጊዜ ሰሌዳዎን እና የሚጠቀሙባቸውን መሳሪያዎች ይንገሩን...",
-          })}
+          placeholder={c("form.message_placeholder")}
           className="min-h-[150px]"
           aria-invalid={!!errors.message}
           aria-describedby={errors.message ? errorId("message") : undefined}
@@ -138,11 +134,11 @@ export const ContactForm = () => {
         {loading ? (
           <>
             <Loader2 className="animate-spin" />
-            {t({ en: "Sending…", am: "በመላክ ላይ…" })}
+            {c("form.sending")}
           </>
         ) : (
           <>
-            {t({ en: "Send message", am: "መልእክት ይላኩ" })}
+            {c("form.send")}
             <ArrowRight className="size-4" />
           </>
         )}

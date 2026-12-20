@@ -1,21 +1,25 @@
+import { lazy, Suspense } from 'react';
 import { Routes, Route, useLocation, Navigate } from 'react-router-dom';
 import { PageTransition } from './PageTransition';
 import { useAuth } from '@/contexts/AuthContext';
 
 import Index from "@/pages/Index";
-import About from "@/pages/About";
-import Services from "@/pages/Services";
-import ServiceDetail from "@/pages/ServiceDetail";
-import Pricing from "@/pages/Pricing";
-import Testimonials from "@/pages/Testimonials";
-import Contact from "@/pages/Contact";
-import Admin from "@/pages/Admin";
-import NotFound from "@/pages/NotFound";
-import SignIn from "@/pages/SignIn";
-import SignUp from "@/pages/SignUp";
-import ForgotPassword from "@/pages/ForgotPassword";
-import ResetPassword from "@/pages/ResetPassword";
-import PrivacyPolicy from "@/pages/PrivacyPolicy";
+
+// Everything except the home page loads on demand, so first paint ships far less JavaScript
+// (the admin screen alone is ~50 KB that most visitors never need).
+const About = lazy(() => import("@/pages/About"));
+const Services = lazy(() => import("@/pages/Services"));
+const ServiceDetail = lazy(() => import("@/pages/ServiceDetail"));
+const Pricing = lazy(() => import("@/pages/Pricing"));
+const Testimonials = lazy(() => import("@/pages/Testimonials"));
+const Contact = lazy(() => import("@/pages/Contact"));
+const Admin = lazy(() => import("@/pages/Admin"));
+const NotFound = lazy(() => import("@/pages/NotFound"));
+const SignIn = lazy(() => import("@/pages/SignIn"));
+const SignUp = lazy(() => import("@/pages/SignUp"));
+const ForgotPassword = lazy(() => import("@/pages/ForgotPassword"));
+const ResetPassword = lazy(() => import("@/pages/ResetPassword"));
+const PrivacyPolicy = lazy(() => import("@/pages/PrivacyPolicy"));
 
 const PublicRoute = ({ children }: { children: React.ReactNode }) => {
     const { session, loading } = useAuth();
@@ -37,6 +41,7 @@ export const AnimatedRoutes = () => {
     const location = useLocation();
 
     return (
+        <Suspense fallback={<div className="min-h-screen bg-background" aria-busy="true" />}>
         <Routes location={location} key={location.pathname}>
             {/* Public Routes restricted for authenticated users */}
             <Route path="/sign-in" element={<PageTransition><PublicRoute><SignIn /></PublicRoute></PageTransition>} />
@@ -60,5 +65,6 @@ export const AnimatedRoutes = () => {
             {/* Catch-all */}
             <Route path="*" element={<PageTransition><NotFound /></PageTransition>} />
         </Routes>
+        </Suspense>
     );
 };

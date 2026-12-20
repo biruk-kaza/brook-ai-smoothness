@@ -5,21 +5,17 @@ import { Footer } from '@/components/Footer';
 import { TestimonialsSection } from '@/components/sections/TestimonialsSection';
 import { CTASection } from '@/components/sections/CTASection';
 import { SubPageHero } from '@/components/sections/SubPageHero';
-import { useLanguage } from '@/contexts/LanguageContext';
+import { useCopy } from '@/hooks/useSiteCopy';
 
 const Testimonials: React.FC = () => {
-  const { t } = useLanguage();
+  const { c } = useCopy();
   return (
     <div className="min-h-screen bg-background">
       <Navbar />
       <main>
         <SubPageHero
-          badge={t({ en: 'Client Outcomes', am: 'የደንበኛ ውጤቶች' })}
-          title={t({ en: 'Working with us', am: 'ከእኛ ጋር መስራት' })}
-          description={t({
-            en: 'Real feedback from businesses running BROOK AI automations and custom web platforms.',
-            am: 'የብሩክ AI አውቶሜሽን እና የድር መድረኮችን ከሚጠቀሙ ንግዶች የተሰጡ አስተያየቶች።',
-          })}
+          title={c('testimonials.title')}
+          description={c('testimonials.description')}
         />
         <TestimonialsSection showHeading={false} />
         <CTASection />

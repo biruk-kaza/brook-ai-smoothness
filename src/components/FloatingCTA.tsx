@@ -1,7 +1,7 @@
 import { MessageCircle, Mail, X } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { useEffect, useRef, useState } from "react";
-import { useLanguage } from "@/contexts/LanguageContext";
+import { useCopy, whatsappLink } from "@/hooks/useSiteCopy";
 
 /**
  * Refined pill quick-contact menu anchored bottom-left so it never collides
@@ -9,7 +9,8 @@ import { useLanguage } from "@/contexts/LanguageContext";
  */
 export const FloatingCTA = () => {
   const [isOpen, setIsOpen] = useState(false);
-  const { t } = useLanguage();
+  const { c, plain } = useCopy();
+  const { pathname } = useLocation();
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -26,6 +27,8 @@ export const FloatingCTA = () => {
     };
   }, [isOpen]);
 
+  if (pathname.startsWith("/admin")) return null;
+
   const item =
     "flex h-10 items-center gap-2.5 rounded-full border border-border bg-card/95 px-4 text-xs font-medium text-foreground shadow-sm backdrop-blur-md transition-colors hover:border-primary/40 hover:bg-accent";
 
@@ -33,13 +36,13 @@ export const FloatingCTA = () => {
     <div ref={ref} className="fixed bottom-5 left-5 z-40 hidden flex-col items-start gap-2 md:flex">
       {isOpen && (
         <div id="quick-contact" className="flex flex-col items-start gap-2">
-          <a href="https://wa.me/251949977197" target="_blank" rel="noreferrer" className={item}>
+          <a href={whatsappLink(plain("site.whatsapp"))} target="_blank" rel="noreferrer" className={item}>
             <MessageCircle className="size-3.5 text-primary" aria-hidden="true" />
             WhatsApp
           </a>
           <Link to="/contact" className={item} onClick={() => setIsOpen(false)}>
             <Mail className="size-3.5 text-primary" aria-hidden="true" />
-            {t({ en: "Send message", am: "መልእክት ይላኩ" })}
+            {c("float.message")}
           </Link>
         </div>
       )}
@@ -58,7 +61,7 @@ export const FloatingCTA = () => {
             <span className="relative inline-flex size-2 rounded-full bg-emerald-500" />
           </span>
         )}
-        {isOpen ? t({ en: "Close", am: "ዝጋ" }) : t({ en: "Talk to us", am: "ያነጋግሩን" })}
+        {isOpen ? c("float.close") : c("float.open")}
       </button>
     </div>
   );

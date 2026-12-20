@@ -71,3 +71,12 @@ Yes, you can!
 To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
 
 Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+
+## Editing the site from /admin
+
+1. Run `supabase-editable-content.sql` once in the Supabase SQL editor. It creates the `site_content` table and the
+   `site-images` bucket, restricts writes to admins, and gives the emails listed at the bottom of the file the admin role.
+2. Sign in at `/admin`. Tabs: Home, Services, About & team, Pricing, Testimonials, Contact info, and **Page text**
+   (every other piece of wording, in English and Amharic).
+3. To make a new piece of text editable, add it to `src/config/editable.ts` and read it with `useCopy()`.
+4. Extra admin addresses for the interface: `VITE_ADMIN_EMAILS=a@x.com,b@y.com`. The database role is what actually protects writes.

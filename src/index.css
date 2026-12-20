@@ -225,8 +225,8 @@
   --chat--toggle--background: hsl(var(--foreground));
   --chat--toggle--hover--background: hsl(var(--primary));
   --chat--toggle--active--background: hsl(var(--primary));
-  --chat--header--background: #0A2229;
-  --chat--message--user--background: #144450; --chat--message--user--color: #fff;
+  --chat--header--background: hsl(var(--ink));
+  --chat--message--user--background: hsl(var(--ink-soft)); --chat--message--user--color: #fff;
   --chat--toggle--color: hsl(var(--background));
   --chat--border-radius: 24px;
   --chat--toggle--size: 48px;
@@ -235,7 +235,7 @@
 }
 
 /* Still Water */
-@layer base{:root{--background:180 14% 96%;--foreground:192 65% 11%;--card:0 0% 100%;--popover:0 0% 100%;--primary:192 65% 11%;--secondary:184 16% 92%;--muted:184 16% 92%;--accent:184 16% 92%;--border:186 16% 86%;--input:186 16% 86%;--ring:188 100% 38%;--flow:188 100% 38%;--card-foreground:192 65% 11%;--popover-foreground:192 65% 11%;--primary-foreground:190 30% 99%;--secondary-foreground:192 65% 11%;--accent-foreground:192 65% 11%;--muted-foreground:192 14% 37%;--radius:.875rem}.dark{--background:193 62% 7%;--foreground:180 20% 94%;--card:193 50% 10%;--popover:193 50% 10%;--primary:184 100% 58%;--secondary:193 40% 14%;--muted:193 40% 14%;--accent:193 40% 14%;--border:192 35% 18%;--input:192 35% 18%;--ring:184 100% 58%;--flow:184 100% 58%;--card-foreground:180 20% 94%;--popover-foreground:180 20% 94%;--primary-foreground:192 65% 11%;--secondary-foreground:180 20% 94%;--accent-foreground:180 20% 94%;--muted-foreground:188 16% 66%;--radius:.875rem}}
+@layer base{:root{--background:180 14% 96%;--foreground:192 65% 11%;--card:0 0% 100%;--popover:0 0% 100%;--primary:192 65% 11%;--secondary:184 16% 92%;--muted:184 16% 92%;--accent:184 16% 92%;--border:186 16% 86%;--input:186 16% 86%;--ring:188 100% 38%;--flow:188 100% 38%;--flow-ink:184 100% 58%;--ink:192 55% 9%;--ink-soft:192 45% 17%;--ink-foreground:180 20% 94%;--card-foreground:192 65% 11%;--popover-foreground:192 65% 11%;--primary-foreground:190 30% 99%;--secondary-foreground:192 65% 11%;--accent-foreground:192 65% 11%;--muted-foreground:192 14% 37%;--radius:.875rem}.dark{--background:193 62% 7%;--foreground:180 20% 94%;--card:193 50% 10%;--popover:193 50% 10%;--primary:184 100% 58%;--secondary:193 40% 14%;--muted:193 40% 14%;--accent:193 40% 14%;--border:192 35% 18%;--input:192 35% 18%;--ring:184 100% 58%;--flow:184 100% 58%;--flow-ink:184 100% 58%;--ink:193 48% 12%;--ink-soft:192 40% 20%;--ink-foreground:180 20% 94%;--card-foreground:180 20% 94%;--popover-foreground:180 20% 94%;--primary-foreground:192 65% 11%;--secondary-foreground:180 20% 94%;--accent-foreground:180 20% 94%;--muted-foreground:188 16% 66%;--radius:.875rem}}
 .bg-grid-pattern{background-image:none}
 .studio-card{border-radius:1.75rem;box-shadow:none}
 .display-xl{font-size:clamp(2.6rem,6.4vw,5.25rem);line-height:1.02;font-weight:350;letter-spacing:-.04em}

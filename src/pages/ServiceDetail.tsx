@@ -6,7 +6,9 @@ import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { Button } from '@/components/ui/button';
 import { useLanguage } from '@/contexts/LanguageContext';
-import { services, uiStrings } from '@/config/content';
+import { services } from '@/config/content';
+import { useCopy } from '@/hooks/useSiteCopy';
+import { usePageMeta } from '@/hooks/usePageMeta';
 import { CTASection } from '@/components/sections/CTASection';
 import { useServiceItems } from '@/hooks/useSiteContent';
 
@@ -14,6 +16,7 @@ import { useServiceItems } from '@/hooks/useSiteContent';
 const ServiceDetail: React.FC = () => {
   const { serviceId } = useParams<{ serviceId: string }>();
   const { t, language } = useLanguage();
+  const { c } = useCopy();
   const { data: dynamicServices } = useServiceItems();
 
   const matchedDynamic = dynamicServices?.find((s) => s.id === serviceId);
@@ -32,6 +35,8 @@ const ServiceDetail: React.FC = () => {
           features: matchedStatic.features[language],
         }
       : null;
+
+  usePageMeta(service?.title);
 
   if (!service) {
     return (
@@ -62,7 +67,7 @@ const ServiceDetail: React.FC = () => {
               className="inline-flex items-center gap-2 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
             >
               <ArrowLeft className="size-3.5" />
-              {t({ en: 'All services', am: 'ሁሉም አገልግሎቶች' })}
+              {c('service.back')}
             </Link>
 
             <div className="mt-8 grid gap-10 lg:grid-cols-12">
@@ -71,7 +76,7 @@ const ServiceDetail: React.FC = () => {
                 <p className="lede mt-6">{service.fullDesc}</p>
                 <Button asChild size="lg" className="mt-8">
                   <Link to="/contact">
-                    {t(uiStrings.getStarted)}
+                    {c('ui.getStarted')}
                     <ArrowRight className="size-4" />
                   </Link>
                 </Button>
@@ -79,7 +84,7 @@ const ServiceDetail: React.FC = () => {
 
               <div className="self-start rounded-[2.5rem] border border-border bg-card p-8 lg:col-span-5">
                 <h2 className="text-lg font-medium">
-                  {t({ en: "What's included", am: 'የተካተተ' })}
+                  {c('service.included')}
                 </h2>
                 <ul className="mt-5 space-y-3.5">
                   {service.features.map((feature) => (

@@ -10,8 +10,14 @@ import { FloatingCTA } from "@/components/FloatingCTA";
 import ScrollToTop from "@/components/ScrollToTop";
 import { AnimatedRoutes } from "@/components/AnimatedRoutes";
 import { N8nChatbot } from "@/components/N8nChatbot";
+import { useSiteContentRealtime } from "@/hooks/useSiteCopy";
 
 const queryClient = new QueryClient();
+
+const SiteSync = () => {
+  useSiteContentRealtime();
+  return null;
+};
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
@@ -22,6 +28,7 @@ const App = () => (
             <Toaster />
             <Sonner />
             <BrowserRouter>
+              <SiteSync />
               <ScrollToTop />
               <AnimatedRoutes />
               <FloatingCTA />

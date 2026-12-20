@@ -2,15 +2,18 @@ import React from 'react';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { useLanguage } from '@/contexts/LanguageContext';
-import { aboutContent, uiStrings } from '@/config/content';
+import { aboutContent } from '@/config/content';
+import { useCopy } from '@/hooks/useSiteCopy';
+import type { Bi } from '@/config/editable';
 import { useAboutContent, useTeamMembers } from '@/hooks/useSiteContent';
 import { SubPageHero } from '@/components/sections/SubPageHero';
 import { CTASection } from '@/components/sections/CTASection';
 
 const About: React.FC = () => {
-  const { t, language } = useLanguage();
+  const { language } = useLanguage();
   const { data: pageContent } = useAboutContent();
   const { data: teamList } = useTeamMembers();
+  const { c, list, pick: pickBi } = useCopy();
 
   const safePage = pageContent ?? {
     title_en: 'About BROOK AI',
@@ -29,20 +32,8 @@ const About: React.FC = () => {
 
   const pick = (en: string, am: string) => (language === 'am' ? am : en);
 
-  const values = [
-    [
-      pick('Clarity', 'ግልጽነት'),
-      pick('We explain every system in plain language with zero jargon or hidden complexity.', 'እያንዳንዱን ሥርዓት ያለ ውስብስብ ቃላት በቀላል ቋንቋ እናስረዳለን።'),
-    ],
-    [
-      pick('Usefulness', 'ጠቃሚነት'),
-      pick('Technology earns its place only when it removes real friction for your team.', 'ቴክኖሎጂ ዋጋ የሚኖረው ለቡድንዎ እውነተኛ ችግር ሲፈታ ብቻ ነው።'),
-    ],
-    [
-      pick('Local context', 'የአገር ውስጥ ሁኔታ'),
-      pick('Engineered for Ethiopian languages, payment rails, and day-to-day operations.', 'ለኢትዮጵያ ቋንቋዎች፣ የክፍያ ዘዴዎች እና የዕለት ተዕለት አሰራሮች የተነደፈ።'),
-    ],
-  ];
+  const values = list<{ name: Bi; text: Bi }>('about.values');
+  const stats = list<{ value: string; label: Bi }>('about.stats').filter((x) => x.value?.trim());
 
   return (
     <div className="min-h-screen bg-background">
@@ -70,41 +61,42 @@ const About: React.FC = () => {
           </div>
         </section>
 
-        <section className="section-padding" aria-labelledby="values-heading">
-          <div className="container-custom">
-            <div className="max-w-xl">
-              <h2 id="values-heading" className="display-lg mt-2">
-                {t({ en: 'What guides our engineering', am: 'ኢንጂነሪንጋችንን የሚመሩ እሴቶች' })}
-              </h2>
+        {values.length > 0 && (
+          <section className="section-padding" aria-labelledby="values-heading">
+            <div className="container-custom">
+              <div className="max-w-xl">
+                <h2 id="values-heading" className="display-lg mt-2">{c('about.values_heading')}</h2>
+              </div>
+              <dl className="mt-10 grid gap-6 md:grid-cols-3">
+                {values.map((v, i) => (
+                  <div key={i} className="border-t border-border pt-6">
+                    <dt className="text-lg font-semibold tracking-tight text-foreground">{pickBi(v.name)}</dt>
+                    <dd className="mt-2.5 text-sm leading-relaxed text-muted-foreground">{pickBi(v.text)}</dd>
+                  </div>
+                ))}
+              </dl>
             </div>
-            <dl className="mt-10 grid gap-6 md:grid-cols-3">
-              {values.map(([name, text]) => (
-                <div key={name} className="border-t border-border pt-6">
-                  <dt className="text-lg font-semibold tracking-tight text-foreground">{name}</dt>
-                  <dd className="mt-2.5 text-sm leading-relaxed text-muted-foreground">{text}</dd>
+          </section>
+        )}
+
+        {stats.length > 0 && (
+          <section className="border-t border-border py-14 md:py-16" aria-label={c('about.stats_heading')}>
+            <dl className="container-custom grid grid-cols-2 gap-8 md:grid-cols-4">
+              {stats.map((stat, i) => (
+                <div key={i} className="border-t border-border pt-6">
+                  <dd className="text-5xl font-light tabular-nums text-foreground md:text-7xl">{stat.value}</dd>
+                  <dt className="mt-1.5 text-xs font-medium text-muted-foreground">{pickBi(stat.label)}</dt>
                 </div>
               ))}
             </dl>
-          </div>
-        </section>
+          </section>
+        )}
 
-        <section className="border-t border-border py-14 md:py-16" aria-label={t({ en: 'BROOK AI in numbers', am: 'ብሩክ AI በቁጥር' })}>
-          <dl className="container-custom grid grid-cols-2 gap-8 md:grid-cols-4">
-            {aboutContent.stats.map((stat) => (
-              <div key={stat.label.en} className="border-t border-border pt-6">
-                <dd className="text-5xl font-light tabular-nums text-foreground md:text-7xl">
-                  {stat.value}
-                </dd>
-                <dt className="mt-1.5 text-xs font-medium text-muted-foreground">{t(stat.label)}</dt>
-              </div>
-            ))}
-          </dl>
-        </section>
-
+        {(teamList?.length ?? 0) > 0 && (
         <section className="section-padding border-t border-border" aria-labelledby="team-heading">
           <div className="container-custom">
             <h2 id="team-heading" className="display-lg mt-2">
-              {t(uiStrings.ourTeam)}
+              {c('ui.ourTeam')}
             </h2>
 
             <ul className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -144,6 +136,7 @@ const About: React.FC = () => {
             </ul>
           </div>
         </section>
+        )}
 
         <CTASection />
       </main>

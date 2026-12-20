@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useLanguage } from '@/contexts/LanguageContext';
-import { uiStrings } from '@/config/content';
+import { useCopy } from '@/hooks/useSiteCopy';
 import { usePricingPlans } from '@/hooks/useSiteContent';
 
 interface Props {
@@ -24,12 +24,19 @@ function formatPriceDisplay(raw: string): string {
 
 export const PricingSection: React.FC<Props> = ({ showHeading = true }) => {
   const { t, language } = useLanguage();
+  const { c } = useCopy();
   const { data: pricingPlans, isLoading, isError } = usePricingPlans();
 
   const sortedPlans = useMemo(() => {
     if (!pricingPlans) return [];
-    return [...pricingPlans].sort((a, b) => parsePriceValue(a.price) - parsePriceValue(b.price));
+    // The admin's "Sort order" wins; plans with the same order fall back to cheapest first.
+    return [...pricingPlans].sort(
+      (a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0) || parsePriceValue(a.price) - parsePriceValue(b.price),
+    );
   }, [pricingPlans]);
+
+  // On the home page an empty list would read like an error, so the whole block stays out until plans exist.
+  if (showHeading && !isLoading && !sortedPlans.length) return null;
 
   return (
     <section
@@ -41,14 +48,11 @@ export const PricingSection: React.FC<Props> = ({ showHeading = true }) => {
           <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <div>
               <h2 id="pricing-heading" className="display-lg">
-                {t(uiStrings.pricingPlans)}
+                {c('ui.pricingPlans')}
               </h2>
             </div>
             <p className="lede md:max-w-[44ch]">
-              {t({
-                en: 'Predictable monthly retainers in Ethiopian birr. Custom scopes available for enterprise systems.',
-                am: 'በኢትዮጵያ ብር የተተመኑ ወርሃዊ ዕቅዶች። ለትላልቅ ድርጅቶች ብጁ ዋጋ ይዘጋጃል።',
-              })}
+              {c('pricing.blurb')}
             </p>
           </div>
         )}
@@ -86,7 +90,7 @@ export const PricingSection: React.FC<Props> = ({ showHeading = true }) => {
                       <h3 className="display-md text-foreground">{name}</h3>
                       {plan.highlighted && (
                         <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-primary">
-                          {t(uiStrings.mostPopular)}
+                          {c('ui.mostPopular')}
                         </span>
                       )}
                     </div>
@@ -125,7 +129,7 @@ export const PricingSection: React.FC<Props> = ({ showHeading = true }) => {
                     variant={plan.highlighted ? 'default' : 'outline'}
                     className="mt-8 w-full"
                   >
-                    <Link to="/contact">{t(uiStrings.choosePackage)}</Link>
+                    <Link to="/contact">{c('ui.choosePackage')}</Link>
                   </Button>
                 </article>
               );

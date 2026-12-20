@@ -1,15 +1,14 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, Workflow, Compass, Code2 } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
+import { ServiceIcon } from '@/lib/serviceIcons';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { services, uiStrings } from '@/config/content';
 import { useServicesContent, useServiceItems } from '@/hooks/useSiteContent';
 
-export const Glyph: React.FC<{ name: string }> = ({ name }) => {
-  if (/automat/i.test(name)) return <Workflow className="size-5 text-primary" />;
-  if (/consult/i.test(name)) return <Compass className="size-5 text-primary" />;
-  return <Code2 className="size-5 text-primary" />;
-};
+export const Glyph: React.FC<{ name: string; icon?: string | null }> = ({ name, icon }) => (
+  <ServiceIcon icon={icon} title={name} />
+);
 
 export const ServicesSection: React.FC = () => {
   const { t, language } = useLanguage();
@@ -68,7 +67,7 @@ export const ServicesSection: React.FC = () => {
                   ))}
                 </ul>
               </div>
-              <span className="grid size-12 place-items-center rounded-full border border-border transition-colors group-hover:border-transparent group-hover:bg-[hsl(var(--flow))] group-hover:text-[hsl(192_65%_11%)] md:justify-self-end">
+              <span className="grid size-12 place-items-center rounded-full border border-border transition-colors group-hover:border-transparent group-hover:bg-flow-ink group-hover:text-ink md:justify-self-end">
                 <ArrowUpRight className="size-5" />
               </span>
             </Link>

@@ -4,105 +4,57 @@ import { Check, Cpu, CalendarCheck, FileSpreadsheet, MessageSquare } from 'lucid
 import { useReducedMotion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { useLanguage } from '@/contexts/LanguageContext';
-import { useAuth } from '@/contexts/AuthContext';
+import { useIsAdmin } from '@/hooks/useIsAdmin';
+import { useCopy } from '@/hooks/useSiteCopy';
+import type { Bi } from '@/config/editable';
 import { heroContent } from '@/config/content';
 import { useHomeContent } from '@/hooks/useSiteContent';
 
-interface WorkflowSpec {
-  id: string;
-  tab: { en: string; am: string };
-  trigger: { title: { en: string; am: string }; meta: { en: string; am: string } };
-  processor: { title: { en: string; am: string }; detail: { en: string; am: string } };
-  output: { title: { en: string; am: string }; meta: { en: string; am: string } };
-  latency: string;
-  icon: React.ComponentType<{ className?: string }>;
-}
+type Workflow = {
+  tab: Bi;
+  triggerTitle: Bi;
+  triggerMeta: Bi;
+  processorTitle: Bi;
+  processorDetail: Bi;
+  outputTitle: Bi;
+  outputMeta: Bi;
+};
 
-const WORKFLOWS: WorkflowSpec[] = [
-  {
-    id: 'inbox',
-    tab: { en: 'Customer Inbox', am: 'የደንበኛ መልዕክት' },
-    trigger: {
-      title: { en: 'Telegram & WhatsApp Inquiry', am: 'ቴሌግራም እና ዋትስአፕ ጥያቄ' },
-      meta: { en: 'Amharic / English message received', am: 'በአማርኛ / እንግሊዝኛ መልዕክት ደርሷል' },
-    },
-    processor: {
-      title: { en: 'BROOK AI Router', am: 'ብሩክ AI አስተላላፊ' },
-      detail: { en: 'Classifies intent, checks catalog & drafts reply', am: 'ፍላጎትን ይለያል፣ ካታሎግን ያጣራል፣ መልስ ያዘጋጃል' },
-    },
-    output: {
-      title: { en: 'Instant Reply & CRM Log', am: 'ፈጣን መልስ እና CRM ምዝገባ' },
-      meta: { en: 'Synced to team dashboard', am: 'ወደ ቡድን ዳሽቦርድ ተመዝግቧል' },
-    },
-    latency: '1.2s',
-    icon: MessageSquare,
-  },
-  {
-    id: 'booking',
-    tab: { en: 'Bookings', am: 'ቀጠሮዎች' },
-    trigger: {
-      title: { en: 'Client Consultation Request', am: 'የደንበኛ ቀጠሮ ጥያቄ' },
-      meta: { en: 'Web form or chat slot selected', am: 'ከድረ-ገጽ ወይም ቻት ሰዓት ተመርጧል' },
-    },
-    processor: {
-      title: { en: 'Schedule & Prep Agent', am: 'የቀጠሮ እና ዝግጅት ወኪል' },
-      detail: { en: 'Verifies availability & creates brief', am: 'ክፍት ሰዓት ያረጋግጣል፣ ማጠቃለያ ያዘጋጃል' },
-    },
-    output: {
-      title: { en: 'Calendar Invite Sent', am: 'የቀጠሮ ግብዣ ተልኳል' },
-      meta: { en: 'SMS + Email confirmation delivered', am: 'በSMS እና ኢሜይል ማረጋገጫ ተልኳል' },
-    },
-    latency: '0.8s',
-    icon: CalendarCheck,
-  },
-  {
-    id: 'invoice',
-    tab: { en: 'Invoices', am: 'ደረሰኞች' },
-    trigger: {
-      title: { en: 'PDF Receipt / Order Sheet', am: 'PDF ደረሰኝ / የትዕዛዝ ዝርዝር' },
-      meta: { en: 'Uploaded by operations staff', am: 'በኦፕሬሽን ቡድን ተጭኗል' },
-    },
-    processor: {
-      title: { en: 'Document Extraction Engine', am: 'የሰነድ መረጃ ማውጫ' },
-      detail: { en: 'Extracts line items, VAT & ETB totals', am: 'ዝርዝሮችን፣ VAT እና የብር ድምርን ያወጣል' },
-    },
-    output: {
-      title: { en: 'Reconciled Ledger Entry', am: 'የተመዘገበ የሂሳብ መዝገብ' },
-      meta: { en: 'Exported to ERP & Google Sheets', am: 'ወደ ERP እና Google Sheets ተልኳል' },
-    },
-    latency: '1.6s',
-    icon: FileSpreadsheet,
-  },
-];
+const ICONS = [MessageSquare, CalendarCheck, FileSpreadsheet];
 
 const WorkflowStream: React.FC = () => {
-  const { t } = useLanguage();
+  const { pick, list, language } = useCopy();
+  const t = pick;
+  const WORKFLOWS = list<Workflow>('home.workflows');
   const still = useReducedMotion();
-  const [[flow, step], setState] = useState([0, 0]);
+  const [[rawFlow, step], setState] = useState([0, 0]);
   const [paused, setPaused] = useState(false);
   const phase = still ? 2 : step;
+  const flow = WORKFLOWS.length ? Math.min(rawFlow, WORKFLOWS.length - 1) : 0;
   const active = WORKFLOWS[flow];
 
   useEffect(() => {
-    if (still || paused) return;
+    if (still || paused || WORKFLOWS.length < 2) return;
     const id = setTimeout(
       () => setState(step < 2 ? [flow, step + 1] : [(flow + 1) % WORKFLOWS.length, 0]),
       step < 2 ? 2000 : 3000,
     );
     return () => clearTimeout(id);
-  }, [flow, step, paused, still]);
+  }, [flow, step, paused, still, WORKFLOWS.length]);
+
+  if (!active) return null;
 
   const stations = [
-    { title: active.trigger.title, text: active.trigger.meta, Icon: active.icon },
-    { title: active.processor.title, text: active.processor.detail, Icon: Cpu },
-    { title: active.output.title, text: active.output.meta, Icon: Check },
+    { title: active.triggerTitle, text: active.triggerMeta, Icon: ICONS[flow % ICONS.length] },
+    { title: active.processorTitle, text: active.processorDetail, Icon: Cpu },
+    { title: active.outputTitle, text: active.outputMeta, Icon: Check },
   ];
 
   return (
     <div onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
-      <div className="flex flex-wrap gap-6 border-b border-border" role="group" aria-label="Sample workflows">
+      <div className="flex flex-wrap gap-6 border-b border-border" role="group" aria-label={language === 'am' ? 'ናሙና የስራ ፍሰቶች' : 'Sample workflows'}>
         {WORKFLOWS.map((w, i) => (
-          <button key={w.id} type="button" aria-pressed={i === flow} onClick={() => setState([i, 0])}
+          <button key={i} type="button" aria-pressed={i === flow} onClick={() => setState([i, 0])}
             className={`relative -mb-px border-b-2 pb-3 text-sm font-medium transition-colors ${i === flow ? 'border-[hsl(var(--flow))] text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground'}`}>
             {t(w.tab)}
             {i === flow && !still && <span aria-hidden="true" className="progress absolute inset-x-0 -bottom-0.5 h-0.5 bg-foreground" style={{ animationPlayState: paused ? 'paused' : 'running' }} />}
@@ -127,7 +79,7 @@ const WorkflowStream: React.FC = () => {
               )}
             </div>
             <div className={`mt-4 max-w-[30ch] transition-opacity duration-500 md:pr-6 ${phase >= i ? '' : 'opacity-40'}`}>
-              <h2 className="text-lg font-medium">{t(title)}</h2>
+              <h3 className="text-lg font-medium">{t(title)}</h3>
               <p className="mt-1 text-sm text-muted-foreground">{t(text)}</p>
             </div>
             {i < 2 && <span aria-hidden="true" className={`ml-7 mt-4 block h-8 w-px md:hidden ${phase > i ? 'bg-[hsl(var(--flow))]' : 'bg-border'}`} />}
@@ -140,7 +92,7 @@ const WorkflowStream: React.FC = () => {
 
 export const Hero: React.FC = () => {
   const { t, language } = useLanguage();
-  const { user } = useAuth();
+  const { isAdmin } = useIsAdmin();
   const { data: content } = useHomeContent();
 
   const title = content
@@ -166,7 +118,7 @@ export const Hero: React.FC = () => {
         <div className="mt-8 flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
           <p className="lede">{t(subtitle)}</p>
           <div className="flex shrink-0 flex-wrap gap-3">
-            <Button asChild size="lg"><Link to={user ? '/admin' : '/contact'}>{user ? 'Dashboard' : t(primary)}</Link></Button>
+            <Button asChild size="lg"><Link to={isAdmin ? '/admin' : '/contact'}>{isAdmin ? 'Dashboard' : t(primary)}</Link></Button>
             <Button asChild variant="outline" size="lg"><Link to="/services">{t(secondary)}</Link></Button>
           </div>
         </div>
